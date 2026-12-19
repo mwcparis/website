@@ -1,0 +1,23 @@
+---
+import Container from './Container.astro';
+import { navigation, path } from '../lib/site';
+---
+<header class="site-header">
+  <Container class="header-inner">
+    <a class="brand" href={path()} aria-label="Modern Workplace Conference Paris, home">
+      <img src="https://github.com/mwcparis.png?s=96" alt="" width="48" height="48" decoding="async" />
+      <span>MODERN WORKPLACE<span class="brand-sub">CONFERENCE <b>PARIS</b></span></span>
+    </a>
+    <details class="mobile-menu">
+      <summary>Menu <span aria-hidden="true">☰</span></summary>
+      <nav aria-label="Mobile navigation">
+        {navigation.map((item) => <a href={path(item.href)}>{item.label}</a>)}
+        <a href={path('contact/')}>Contact</a>
+      </nav>
+    </details>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      {navigation.map((item) => <a href={path(item.href)}>{item.label}</a>)}
+      <a class="nav-contact" href={path('contact/')}>Get in touch <span aria-hidden="true">↗</span></a>
+    </nav>
+  </Container>
+</header>

@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/Container.astro';
+import { path } from '../lib/site';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+<BaseLayout title={page.data.title} description={page.data.description}>
+  <section class="page-section">
+    <Container>
+      <a class="back-link" href={path()}>← Back to home</a>
+      <p class="eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
+      <h1>{page.data.title}</h1>
+      <p class="page-description">{page.data.description}</p>
+      <div class="page-content"><Content /></div>
+    </Container>
+  </section>
+</BaseLayout>
