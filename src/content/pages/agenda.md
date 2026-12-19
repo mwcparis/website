@@ -1,6 +1,8 @@
 ---
+locale: fr
+pageSlug: agenda
 title: Agenda
-description: Ideas and conversations for the modern workplace.
+description: Des idées et des échanges autour du monde du travail.
 ---
 
-This page is a placeholder. The agenda has not yet been announced.
+Cette page est provisoire. Le programme n’a pas encore été annoncé.

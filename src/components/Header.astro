@@ -1,23 +1,32 @@
 ---
 import Container from './Container.astro';
-import { navigation, path } from '../lib/site';
+import Brand from './Brand.astro';
+import { path } from '../lib/site';
+import { defaultLocale, locales, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale?: Locale; slug?: string; availableLocales?: readonly Locale[] }
+const { locale = defaultLocale, slug = '', availableLocales = locales } = Astro.props;
+const t = getTranslations(locale);
 ---
 <header class="site-header">
   <Container class="header-inner">
-    <a class="brand" href={path()} aria-label="Modern Workplace Conference Paris, home">
-      <img src="https://github.com/mwcparis.png?s=96" alt="" width="48" height="48" decoding="async" />
-      <span>MODERN WORKPLACE<span class="brand-sub">CONFERENCE <b>PARIS</b></span></span>
-    </a>
-    <details class="mobile-menu">
-      <summary>Menu <span aria-hidden="true">☰</span></summary>
-      <nav aria-label="Mobile navigation">
-        {navigation.map((item) => <a href={path(item.href)}>{item.label}</a>)}
-        <a href={path('contact/')}>Contact</a>
+    <Brand locale={locale} />
+    <div class="header-actions">
+      <details class="mobile-menu">
+        <summary>{t.header.menu} <span aria-hidden="true">☰</span></summary>
+        <nav aria-label={t.accessibility.mobileNavigation}>
+          {t.navigation.map((item) => <a href={path(item.href, locale)}>{item.label}</a>)}
+          <a href={path('contact/', locale)}>{t.header.contact}</a>
+        </nav>
+      </details>
+      <nav class="desktop-nav" aria-label={t.accessibility.mainNavigation}>
+        {t.navigation.map((item) => <a href={path(item.href, locale)}>{item.label}</a>)}
+        <a class="nav-contact" href={path('contact/', locale)}>{t.header.contact} <span aria-hidden="true">↗</span></a>
       </nav>
-    </details>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      {navigation.map((item) => <a href={path(item.href)}>{item.label}</a>)}
-      <a class="nav-contact" href={path('contact/')}>Get in touch <span aria-hidden="true">↗</span></a>
-    </nav>
+      {locales.filter((language) => language !== locale && availableLocales.includes(language)).map((language) => (
+        <a class="language-switch" href={path(slug, language)} lang={language} hreflang={language} aria-label={language === 'en' ? 'Read this page in English' : 'Lire cette page en français'}>{language.toUpperCase()}</a>
+      ))}
+    </div>
   </Container>
 </header>

@@ -1,6 +1,8 @@
 ---
-title: Conference
-description: A community-led gathering for the modern workplace.
+locale: fr
+pageSlug: conference
+title: La conférence
+description: Un rendez-vous porté par la communauté du monde du travail.
 ---
 
-This page is a placeholder. Conference information will be added in a future phase.
+Cette page est provisoire. Les informations sur la conférence seront ajoutées ultérieurement.

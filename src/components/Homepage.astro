@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from './Container.astro';
+import Hero from './Hero.astro';
+import SectionHeading from './SectionHeading.astro';
+import SpeakerCard from './SpeakerCard.astro';
+import SponsorCard from './SponsorCard.astro';
+import CallToAction from './CallToAction.astro';
+import { path } from '../lib/site';
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale);
+const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale))
+  .sort((a, b) => a.id.localeCompare(b.id));
+const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === locale))
+  .sort((a, b) => a.id.localeCompare(b.id));
+---
+<BaseLayout locale={locale}>
+  <Hero locale={locale} />
+  <section class="section intro-section" id="community">
+    <Container class="intro-grid">
+      <div><p class="eyebrow">{t.home.introEyebrow} <span aria-hidden="true">✳</span></p><h2>{t.home.introTitle}<br /><em>{t.home.introTitleEmphasis}</em></h2></div>
+      <div class="intro-copy"><p class="lead">{t.home.introLead}</p><p>{t.home.introDescription}</p><a class="arrow-link" href={path('conference/', locale)}>{t.home.aboutLink} <span aria-hidden="true">↗</span></a></div>
+    </Container>
+  </section>
+  <section class="section topics-section">
+    <Container>
+      <div class="section-top"><SectionHeading eyebrow={t.home.topicsEyebrow} title={t.home.topicsTitle} description={t.home.topicsDescription} /><span class="section-mark" aria-hidden="true">✳</span></div>
+      <div class="topic-grid">{t.home.topics.map((topic) => <article class="topic-card"><div class="topic-top"><span>{topic.number} / {t.home.topicLabel}</span><span class="topic-icon" aria-hidden="true">{topic.icon}</span></div><h3>{topic.title}</h3><p>{topic.text}</p></article>)}</div>
+      <p class="placeholder-note">{t.home.topicsPlaceholder}</p>
+    </Container>
+  </section>
+  <section class="section speakers-section">
+    <Container>
+      <div class="section-top"><SectionHeading eyebrow={t.home.speakersEyebrow} title={t.home.speakersTitle} description={t.home.speakersDescription} /><a class="arrow-link" href={path('speakers/', locale)}>{t.home.speakersLink} <span aria-hidden="true">↗</span></a></div>
+      <p class="placeholder-note">{t.home.speakersPlaceholder}</p>
+      <div class="speaker-grid">{speakers.map((speaker, index) => <SpeakerCard {...speaker.data} index={index} locale={locale} />)}</div>
+    </Container>
+  </section>
+  <section class="section sponsor-section">
+    <Container class="sponsor-layout">
+      <SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} />
+      <div><p class="placeholder-note">{t.home.sponsorsPlaceholder}</p><div class="sponsor-grid">{sponsors.map((sponsor) => <SponsorCard {...sponsor.data} locale={locale} />)}</div><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+    </Container>
+  </section>
+  <CallToAction locale={locale} />
+</BaseLayout>

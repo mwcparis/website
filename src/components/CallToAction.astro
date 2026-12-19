@@ -1,11 +1,17 @@
 ---
 import Container from './Container.astro';
 import { path } from '../lib/site';
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale).callToAction;
 ---
 <section class="cta-section">
   <Container>
     <div class="cta-panel">
-      <div><p class="eyebrow">BETTER TOGETHER <span aria-hidden="true">✳</span></p><h2>There’s a place for<br /><em>you here.</em></h2><p>Curious minds, fresh perspectives, and good conversations. That’s what community is all about.</p><a class="button button-light" href={path('contact/')}>Connect with us <span aria-hidden="true">↗</span></a></div>
+      <div><p class="eyebrow">{t.eyebrow} <span aria-hidden="true">✳</span></p><h2>{t.title}<br /><em>{t.titleEmphasis}</em></h2><p>{t.description}</p><a class="button button-light" href={path('contact/', locale)}>{t.link} <span aria-hidden="true">↗</span></a></div>
       <div class="cta-symbol" aria-hidden="true">✳</div>
     </div>
   </Container>

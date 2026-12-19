@@ -1,12 +1,8 @@
-export const siteName = 'Modern Workplace Conference Paris';
-export const siteDescription = 'A community gathering for the people shaping the modern workplace.';
-export const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`;
-export const path = (slug = '') => `${base}${slug.replace(/^\/+/, '')}`;
+import { defaultLocale, type Locale } from '../i18n/config';
 
-export const navigation = [
-  { label: 'Conference', href: 'conference/' },
-  { label: 'Agenda', href: 'agenda/' },
-  { label: 'Speakers', href: 'speakers/' },
-  { label: 'Sponsors', href: 'sponsors/' },
-  { label: 'Previous editions', href: 'previous-editions/' },
-];
+export const siteName = 'Modern Workplace Conference Paris';
+export const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`;
+export const path = (slug = '', locale: Locale = defaultLocale) => {
+  const localePrefix = locale === defaultLocale ? '' : `${locale}/`;
+  return `${base}${localePrefix}${slug.replace(/^\/+/, '')}`;
+};

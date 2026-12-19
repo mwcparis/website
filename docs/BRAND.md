@@ -1,0 +1,154 @@
+# MWCP website brand kit
+
+This is a proposed design system for the website, not an official MWCP brand
+standard. The existing organization avatar is the official asset used here;
+the colors, typography and visual guidance below are website design decisions.
+Conference details and example cards remain placeholders.
+
+## 1. Positioning
+
+Modern Workplace Conference Paris (MWCP) brings people together in Paris to
+share knowledge, explore Microsoft technologies and build connections across
+the modern workplace community. The conference is community-led and welcoming
+to people with different experiences and perspectives.
+
+## 2. Personality
+
+Curious, generous, approachable and knowledgeable. The website should feel
+professional without being formal: technology is the subject, but people and
+their relationships are at the center.
+
+## 3. Tone of voice
+
+Write clearly and warmly, using inclusive language and concrete invitations:
+“share knowledge,” “meet the community” and “explore together.” Prefer short
+sentences and active verbs. Avoid hype, unexplained acronyms, exclusivity and
+corporate promises. Do not imply that placeholder speakers, sponsors, dates or
+programs are confirmed.
+
+## Audit: foundation and website refinements
+
+| Area | Existing foundation | Website refinement |
+| --- | --- | --- |
+| Color | Navy text and footer, pale lavender hero, purple accents, warm neutral sections | Name recurring colors as tokens and use contrast-aware combinations |
+| Type | Inter when installed, then system sans; Georgia italic for expressive emphasis | Put the full conference name in the hero; retain the existing type pairing |
+| Layout | Centered container, generous section spacing, responsive grids | Keep the layouts and name recurring spacing and radius values |
+| Components | Native navigation, pill buttons, rounded topic, speaker and sponsor cards | Reuse a single logo/name lockup in header and footer |
+| Decoration | Starbursts, orbit lines, grid, circle and floating tags | Retain these motifs and bring Paris into the hero without inventing a landmark or logo |
+| Inconsistencies | Footer lacked the logo; hero prioritized a slogan over the event name; some values were repeated; focus blue was not suitable on dark surfaces | Align the lockups, foreground the name, centralize common values and use a light focus outline on dark panels |
+
+Reference sites informed the general emphasis on community, clear event
+identification and useful calls to action. They are inspiration, not templates
+or sources of MWCP branding.
+
+## 4. Logo
+
+Use the existing [MWCP organization avatar](https://github.com/mwcparis.png)
+without redrawing, recoloring, cropping or distorting it. The shared website
+lockup displays it at 48 × 48 CSS pixels beside the conference name and links
+home. Give it breathing room; do not overlay text or decoration. Use the same
+lockup in the header and footer, including on mobile.
+
+The image is decorative in the linked lockup because the link has the
+accessible name “Modern Workplace Conference Paris, accueil” (or “home” in
+English). If the image is
+used on its own, provide a meaningful alternative such as “Modern Workplace
+Conference Paris logo.” The image is served by GitHub and may be unavailable
+when that service or external images are blocked. Do not use the Microsoft
+corporate logo as the MWCP logo.
+
+## 5. Website color palette
+
+The source of reusable values is `src/styles/global.css`. These colors describe
+the website, not official brand colors.
+
+| Role | HEX | Use |
+| --- | --- | --- |
+| Ink / navy | `#192133` | Main text and footer background |
+| Warm paper | `#F8F7F3` | Default background |
+| Blue | `#3156C8` | Links, focus on light backgrounds and button hover |
+| Purple | `#6D50AF` | Accent palette |
+| Lavender surface | `#E9E9F2` | Hero background |
+| Purple text | `#5E4C9F` | Hero emphasis on lavender |
+| Muted ink | `#586174` | Supporting copy on light surfaces |
+| Dark button | `#1B253B` | Primary button background |
+| CTA blue | `#263D78` | Call-to-action panel |
+| Pale cyan | `#B7E5E3` | Decorative palette, not small text |
+| White | `#FFFFFF` | Card surfaces, dark-panel text and dark-panel focus |
+
+Keep accents subordinate to readable text. Check the actual foreground and
+background together: not every accent is suitable for text or focus on every
+surface. Decorative shades and borders remain local to the components.
+
+## 6. Typography and hierarchy
+
+Use the `--font-sans` stack: Inter if already installed, then Segoe UI, Arial
+and sans-serif. No web font is downloaded. Use Georgia italic sparingly for
+expressive words in major headings; do not apply it to whole paragraphs.
+The homepage has one H1, the full conference name. H2s identify sections and
+H3s identify cards. Eyebrows are short uppercase labels, not replacements for
+headings. Body copy uses comfortable line height and limited line length.
+Heading sizes use `clamp()` and must wrap without horizontal scrolling.
+
+## 7. Spacing and layout
+
+Use the existing centered container (up to 1280px, with Tailwind's responsive
+maximum widths and at least 24px side gutters; 16px at 700px and below).
+Standard sections have 7rem vertical spacing, reduced to 4.5rem on small
+screens. Grid gaps and content spacing should preserve the
+existing generous rhythm. Topic cards become two columns at 1050px and one at
+420px; other grids collapse as space requires. Do not force desktop line
+breaks that prevent natural wrapping on a narrow screen.
+
+## 8. Buttons and interactive elements
+
+Use the existing dark pill button for primary actions and light pill button
+on dark panels. Both have a 52px minimum height. Use underlined text links for
+secondary actions, clear descriptive labels and a visible focus outline.
+Navigation uses semantic links and a native disclosure on mobile. Do not use
+color alone to convey an action or state. Honor reduced-motion preferences.
+
+## 9. Cards and content components
+
+Topic, speaker and sponsor cards use restrained borders, light surfaces,
+rounded corners and consistent internal padding. The shared card radius is
+12px where applicable; sponsor cards retain their existing 10px radius.
+Use semantic headings and keep labels and descriptions concise. Placeholder
+cards must stay clearly labeled until actual information is available.
+
+## 10. Decorative elements
+
+The existing orbit, fine grid, circular shapes and starbursts suggest
+connections and shared ideas. Use them sparingly with lavender, purple and
+cyan; they should never compete with text or be mistaken for the logo.
+Decorative artwork is hidden from assistive technology. Paris is expressed
+through the conference name and editorial copy rather than an invented symbol.
+
+## 11. Accessibility
+
+Target WCAG 2.2 AA: normal text needs at least 4.5:1 contrast, large text 3:1;
+meaningful non-text indicators need 3:1 against adjacent colors. The hero
+purple on lavender is approximately 5.78:1, muted text on paper 5.80:1 and
+CTA body text on blue 8.31:1. Recheck all combinations after changes, including
+hover and focus states; these examples are not a full contrast audit.
+
+Retain the skip link, semantic headings and landmarks, keyboard-operable
+navigation, descriptive link names and visible focus. Use blue outlines on
+light surfaces and white on the dark CTA and footer. Ensure text can reflow
+and zoom, controls remain usable on touch screens, and reduced-motion settings
+are respected. Do not convey information through color or decoration alone.
+
+**Limitations:** automated checks and sample contrast calculations do not
+establish WCAG conformance. Manual keyboard, screen-reader, zoom/reflow, touch
+target and contrast testing across browsers and devices is still required,
+especially for new content or color combinations.
+
+## 12. Usage examples
+
+| Do | Do not |
+| --- | --- |
+| Lead with “Modern Workplace Conference Paris” and explain the community | Replace the event name with a generic marketing slogan |
+| Use the unchanged MWCP avatar with the shared lockup | Recolor, crop or replace the avatar with Microsoft's logo |
+| Use ink on paper or white on dark blue | Put small lavender or cyan text on a light background |
+| Keep a clear focus indicator and descriptive action labels | Rely on color, hover or decorative arrows alone |
+| Say “example speaker” while content is illustrative | Present placeholder speakers or sponsors as announcements |

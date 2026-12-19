@@ -1,6 +1,8 @@
 ---
-title: Sponsors
-description: Supporting a community that shares and learns together.
+locale: fr
+pageSlug: sponsors
+title: Partenaires
+description: Soutenir une communauté qui partage et apprend ensemble.
 ---
 
-This page is a placeholder. Sponsors have not yet been announced.
+Cette page est provisoire. Les partenaires n’ont pas encore été annoncé·es.

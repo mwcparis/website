@@ -3,19 +3,29 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/Container.astro';
 import { path } from '../lib/site';
+import { defaultLocale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
-  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+  return pages.map((page) => {
+    const locale = page.data.locale;
+    const slug = locale === defaultLocale ? page.data.pageSlug : `${locale}/${page.data.pageSlug}`;
+    const availableLocales = pages
+      .filter((entry) => entry.data.pageSlug === page.data.pageSlug)
+      .map((entry) => entry.data.locale);
+    return { params: { slug }, props: { page, locale, availableLocales } };
+  });
 }
 
-const { page } = Astro.props;
+const { page, locale, availableLocales } = Astro.props;
 const { Content } = await render(page);
+const t = getTranslations(locale);
 ---
-<BaseLayout title={page.data.title} description={page.data.description}>
+<BaseLayout title={page.data.title} description={page.data.description} locale={locale} slug={`${page.data.pageSlug}/`} availableLocales={availableLocales}>
   <section class="page-section">
     <Container>
-      <a class="back-link" href={path()}>← Back to home</a>
+      <a class="back-link" href={path('', locale)}>← {t.page.backToHome}</a>
       <p class="eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
       <h1>{page.data.title}</h1>
       <p class="page-description">{page.data.description}</p>

@@ -1,7 +1,8 @@
 ---
-title: Edition to be announced
-description: Placeholder for a future editorial entry.
+locale: fr
+title: Édition à annoncer
+description: Exemple de contenu pour une future édition.
 placeholder: true
 ---
 
-This is an example entry, not a real edition.
+Cet exemple ne correspond pas à une édition réelle.
