@@ -1,6 +1,8 @@
 ---
-title: Speakers
-description: Community perspectives, experiences, and ideas.
+locale: fr
+slug: speakers
+title: Intervenants
+description: Les idées, expériences et points de vue de la communauté.
 ---
 
-This page is a placeholder. Speakers have not yet been announced.
+Cette page est provisoire. Les intervenant·es n’ont pas encore été annoncé·es.

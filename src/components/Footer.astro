@@ -1,27 +1,33 @@
 ---
 import Container from './Container.astro';
-import { navigation, path } from '../lib/site';
+import { path } from '../lib/site';
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale);
 ---
 <footer class="site-footer">
   <Container>
     <div class="footer-top">
       <div>
-        <p class="footer-title">A little more human.<br /><span>A lot more connected.</span></p>
-        <p>Made for the modern workplace community.</p>
+        <p class="footer-title">{t.footer.title}<br /><span>{t.footer.titleEmphasis}</span></p>
+        <p>{t.footer.description}</p>
       </div>
-      <nav aria-label="Footer navigation">
-        <span class="footer-label">Explore</span>
-        {navigation.map((item) => <a href={path(item.href)}>{item.label}</a>)}
+      <nav aria-label={t.accessibility.footerNavigation}>
+        <span class="footer-label">{t.footer.explore}</span>
+        {t.navigation.map((item) => <a href={path(item.href, locale)}>{item.label}</a>)}
       </nav>
-      <nav aria-label="Information">
-        <span class="footer-label">Information</span>
-        <a href={path('code-of-conduct/')}>Code of Conduct</a>
-        <a href={path('contact/')}>Contact</a>
+      <nav aria-label={t.accessibility.informationNavigation}>
+        <span class="footer-label">{t.footer.information}</span>
+        <a href={path('code-of-conduct/', locale)}>{t.footer.codeOfConduct}</a>
+        <a href={path('contact/', locale)}>{t.footer.contact}</a>
       </nav>
     </div>
     <div class="footer-bottom">
       <span>© {new Date().getFullYear()} Modern Workplace Conference Paris</span>
-      <span>Built for community, in Paris <span aria-hidden="true">✳</span></span>
+      <span>{t.footer.tagline} <span aria-hidden="true">✳</span></span>
     </div>
   </Container>
 </footer>

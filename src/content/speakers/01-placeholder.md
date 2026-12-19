@@ -1,5 +1,6 @@
 ---
-name: Speaker to be announced
-role: Community voice · Placeholder
+locale: fr
+name: Intervenant·e à annoncer
+role: Voix de la communauté · Exemple fictif
 placeholder: true
 ---

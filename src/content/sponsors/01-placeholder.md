@@ -1,5 +1,6 @@
 ---
-name: Your organization here
-tier: Community partner
+locale: fr
+name: Votre organisation ici
+tier: Partenaire de la communauté
 placeholder: true
 ---

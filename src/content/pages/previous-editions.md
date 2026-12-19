@@ -1,6 +1,8 @@
 ---
-title: Previous editions
-description: A place to look back on the community's shared journey.
+locale: fr
+slug: previous-editions
+title: Éditions précédentes
+description: Retour sur le parcours de la communauté.
 ---
 
-This page is a placeholder. Previous edition information will be added in a future phase.
+Cette page est provisoire. Les informations sur les éditions précédentes seront ajoutées ultérieurement.

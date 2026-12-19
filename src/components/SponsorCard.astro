@@ -1,5 +1,9 @@
 ---
-interface Props { name: string; tier: string }
-const { name, tier } = Astro.props;
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { name: string; tier: string; locale?: Locale }
+const { name, tier, locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale);
 ---
-<article class="sponsor-card"><span aria-hidden="true">◇</span><div><h3>{name}</h3><p>{tier} · Placeholder</p></div></article>
+<article class="sponsor-card"><span aria-hidden="true">◇</span><div><h3>{name}</h3><p>{tier} · {t.cards.sponsorPlaceholder}</p></div></article>
