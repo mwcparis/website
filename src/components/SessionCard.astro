@@ -1,0 +1,5 @@
+---
+interface Props { title: string; description: string; label?: string }
+const { title, description, label = 'SESSION PLACEHOLDER' } = Astro.props;
+---
+<article class="session-card"><p class="card-kicker">{label}</p><h3>{title}</h3><p>{description}</p></article>

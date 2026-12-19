@@ -1,0 +1,8 @@
+---
+interface Props { name: string; role: string; index: number }
+const { name, role, index } = Astro.props;
+---
+<article class="speaker-card">
+  <div class:list={['speaker-portrait', `portrait-${index % 3}`]} aria-hidden="true"><span>✳</span></div>
+  <div class="card-content"><p class="card-kicker">SPEAKER PLACEHOLDER</p><h3>{name}</h3><p>{role}</p></div>
+</article>

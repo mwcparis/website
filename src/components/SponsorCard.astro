@@ -1,0 +1,5 @@
+---
+interface Props { name: string; tier: string }
+const { name, tier } = Astro.props;
+---
+<article class="sponsor-card"><span aria-hidden="true">◇</span><div><h3>{name}</h3><p>{tier} · Placeholder</p></div></article>
