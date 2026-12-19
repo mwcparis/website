@@ -2,7 +2,7 @@
 locale: fr
 pageSlug: agenda
 title: Agenda
-description: Des idées et des échanges autour du monde du travail.
+description: Retrouvez les informations archivées sur l’édition 2025 du MWCP.
 ---
 
-Cette page est provisoire. Le programme n’a pas encore été annoncé.
+Les informations archivées sur l’édition 2025 sont disponibles dans [Éditions précédentes](../previous-editions/#mwcp-2025).

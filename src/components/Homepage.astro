@@ -14,9 +14,9 @@ import { getTranslations } from '../i18n/ui';
 interface Props { locale?: Locale }
 const { locale = defaultLocale } = Astro.props;
 const t = getTranslations(locale);
-const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale))
+const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale && 'placeholder' in data))
   .sort((a, b) => a.id.localeCompare(b.id));
-const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === locale))
+const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === locale && 'placeholder' in data))
   .sort((a, b) => a.id.localeCompare(b.id));
 ---
 <BaseLayout locale={locale}>

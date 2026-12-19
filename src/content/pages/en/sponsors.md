@@ -2,7 +2,7 @@
 locale: en
 pageSlug: sponsors
 title: Sponsors
-description: Supporting a community that shares and learns together.
+description: The MWCP 2025 partner list could not be verified.
 ---
 
-This page is a placeholder. Sponsors have not yet been announced.
+The 2025 partner list could not be verified from directly accessible sources. No sponsor names, tiers, or logos are published here.

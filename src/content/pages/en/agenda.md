@@ -2,7 +2,7 @@
 locale: en
 pageSlug: agenda
 title: Agenda
-description: Ideas and conversations for the modern workplace.
+description: Find archived information about the 2025 MWCP edition.
 ---
 
-This page is a placeholder. The agenda has not yet been announced.
+Archived information about the 2025 edition is available under [Previous editions](../previous-editions/#mwcp-2025).

@@ -2,7 +2,7 @@
 locale: en
 pageSlug: speakers
 title: Speakers
-description: Community perspectives, experiences, and ideas.
+description: Available speaker profiles from the past 2025 MWCP edition.
 ---
 
-This page is a placeholder. Speakers have not yet been announced.
+Available speaker profiles from the past 2025 edition are listed under [Previous editions](../previous-editions/#mwcp-2025).

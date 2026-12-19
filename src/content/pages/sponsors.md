@@ -2,7 +2,7 @@
 locale: fr
 pageSlug: sponsors
 title: Partenaires
-description: Soutenir une communauté qui partage et apprend ensemble.
+description: La liste des partenaires du MWCP 2025 n’a pas pu être vérifiée.
 ---
 
-Cette page est provisoire. Les partenaires n’ont pas encore été annoncé·es.
+La liste des partenaires de l’édition 2025 n’a pas pu être vérifiée à partir de sources directement consultables. Aucun nom, niveau de soutien ni logo n’est publié ici.

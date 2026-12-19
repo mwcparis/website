@@ -2,7 +2,7 @@
 locale: fr
 pageSlug: previous-editions
 title: Éditions précédentes
-description: Retour sur le parcours de la communauté.
+description: Informations vérifiées sur l’édition 2025 du Modern Workplace Conference Paris.
 ---
 
-Cette page est provisoire. Les informations sur les éditions précédentes seront ajoutées ultérieurement.
+Retrouvez ici les informations vérifiées sur l’édition passée 2025.

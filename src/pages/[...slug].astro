@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/Container.astro';
+import EditionArchive from '../components/EditionArchive.astro';
 import { path } from '../lib/site';
 import { defaultLocale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
@@ -30,6 +31,7 @@ const t = getTranslations(locale);
       <h1>{page.data.title}</h1>
       <p class="page-description">{page.data.description}</p>
       <div class="page-content"><Content /></div>
+      {page.data.pageSlug === 'previous-editions' && <EditionArchive locale={locale} />}
     </Container>
   </section>
 </BaseLayout>

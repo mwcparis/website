@@ -1,0 +1,77 @@
+# MWCP 2025 pilot migration report
+
+**Updated:** 2026-12-19
+**Status:** Bounded pilot implemented; organizer review is still required. Do not expand the migration to other editions.
+
+## Summary
+
+The MWCP 2025 historical archive now uses the existing Astro content collections and French/English conventions. The migration added one bilingual event, 65 bilingual sessions, 84 bilingual speaker profiles, and 12 bilingual organizer records. No sponsor records were added because neither a complete sponsor roster nor a sponsorship tier could be verified.
+
+The 2025 event is rendered as a past edition through the existing Previous editions route. Agenda and speaker pages link to the localized archive, and sponsor pages disclose that the 2025 partner list could not be verified. No other conference edition was migrated.
+
+## Migrated entities
+
+| Entity | Migrated | Notes |
+| --- | ---: | --- |
+| Event | 1 entity / 2 locale records | Stable ID `mwcp-2025`; June 10–11, 2025; completed; hybrid; EPITECH, 24 Rue Pasteur, Le Kremlin-Bicêtre; historical Eventbrite listing. No event-wide hours are displayed. |
+| Sessions | 65 / 130 locale records | Confirmed, non-service entries only. Schedule times retain the Paris `+02:00` offset, with rooms and speaker references where verified. Localized descriptions are original concise summaries, not copied source abstracts. |
+| Speakers | 84 / 168 locale records | Stable IDs use Sessionize profile UUIDs. Names, profile roles, links, and original concise French/English biography summaries are included. No photos are used. |
+| Organizers | 12 / 24 locale records | Team membership is linked to MWCP 2025. Individual responsibilities and biographies were not inferred. |
+| Sponsors | 0 | No complete, verified roster or tier was available; no sponsor names or logos were presented as confirmed. |
+
+Speaker profiles without source biographies were omitted: Manon Chaix, Amélie Plockyn, Stéphanie Delcroix, Victorien Dangoumeau, and Olivier Lamer. Three sessions therefore omit one or more unavailable speaker profiles while retaining their other verified speaker associations.
+
+The speaker agent reviewed all 84 profile pairs and revised 164 localized biographies across 82 profiles to remove unsupported gendered phrasing. The remaining four profile pairs were already pronoun-free; no source-expressed third-person gendered pronouns were retained.
+
+## Sources and evidence
+
+- [Eventbrite 2025 listing](https://www.eventbrite.fr/e/billets-modern-workplace-conference-paris-2025-hybride-1232220387349) — registration reference, dates, venue listing, and closed/ended status. Its event-wide hours differ from the schedule and are not displayed.
+- [Community Days 2025 listing](https://www.communitydays.org/event/2025-06-10/modern-workplace-conference-paris-2025) — cross-checks the dates, hybrid format, EPITECH address, GMT+02:00 CEST offset, and closed registration. Its fetched Sessions/Speakers/Schedule tabs did not expose agenda records.
+- [MWCP 2025 Sessionize app](https://mwcp25.sessionize.com/), [published schedule](https://mwcp25.sessionize.com/schedule), [schedule API](https://mwcp25.sessionize.com/api/schedule), and [app data](https://mwcp25.sessionize.com/api/data) — source for published session fields, profile IDs, speaker relationships, and timezone metadata. Sessionize has not been confirmed by the event owner as the canonical agenda source.
+- [Official MWCP LinkedIn announcement](https://www.linkedin.com/posts/mwcp_mwcp25-activity-7292098278890876929-StFS) — directly lists the dates, EPITECH venue, and 12 people as the MWCP25 organizing team. It does not specify their individual roles or responsibilities.
+- The legacy [MWCP website](https://modern-workplace.pro/) and checked agenda, speaker, sponsor, contact, and conduct pages returned HTTP 403. No restriction was bypassed; search snippets were not treated as verified facts.
+
+## Unresolved information and exclusions
+
+- Sessionize lists 89 schedule entries: 65 confirmed non-service sessions, 6 unconfirmed non-service talks, and 18 service entries. Only the 65 confirmed non-service sessions were migrated. The event owner must confirm Sessionize as the approved program source and whether the six unconfirmed talks should remain excluded.
+- Eventbrite shows 09:00–18:00, while Sessionize data includes an 08:30 entry on June 10 and runs to 17:15 on June 11. Event-wide daily hours are omitted pending organizer confirmation.
+- Five speaker profiles linked to confirmed sessions lack biographies and were omitted; portrait reuse rights were not verified, so no profile images were added.
+- A Sessionize session title mentions “Sponsor MARTELLO,” but this does not establish a complete sponsor roster or tier. Indexed legacy sponsor excerpts are also unverified, and the legacy page returned 403. No sponsor record, tier, or logo was created.
+- The 12 organizer names are supported as MWCP25 team members, but individual roles, biographies, and attendance remain unverified.
+- Localized session descriptions and speaker biographies are editorial summaries grounded in Sessionize profile/program fields; organizer review is still needed. They are not represented as approved translations or copied source text.
+- The [migration discovery documents](./migration/) remain in place because these source, sponsor, speaker, and organizer questions are unresolved. Their removal is not safe yet.
+
+## Website integration
+
+- The existing Previous editions page renders the event, organizing team, speaker directory, and published schedule in both locales.
+- Agenda and speaker pages link to the localized archive; sponsor pages clearly state that the 2025 partner list is unverified.
+- The archive is marked as a past edition. Existing homepage placeholder cards remain unchanged, and the archive only lists speakers referenced by MWCP 2025 sessions.
+- Existing routes, language switching, schemas, identifiers, deployment configuration, and design tokens were preserved. No dependencies, DNS, production settings, or other editions were changed.
+
+## Specialized agent execution
+
+| Agent | Outcome |
+| --- | --- |
+| Event | Created the MWCP 2025 event pair from verified listing sources; omitted disputed event-wide hours. |
+| Session | Added the 65 confirmed non-service session pairs with schedule and verified speaker references; excluded unconfirmed talks and service entries. |
+| Speaker | Added 84 bilingual profile pairs; omitted five profiles without biographies; revised 164 localized biographies to remove unsupported gendered phrasing; no photos added. |
+| Organizer | Added 12 bilingual records limited to verified MWCP25 team membership; did not invent individual duties. |
+| Sponsor | Added no records because the roster, tiers, and logo permissions could not be verified. |
+| Content | Prepared localized archive and status messaging; source-backed editorial summaries remain subject to organizer review. |
+
+## Validation evidence
+
+| Command or check | Result |
+| --- | --- |
+| `npm run check` | PASS — 0 errors, 0 warnings, 0 hints. |
+| `npm run validate:content` | PASS — schema relationships and locale consistency valid. |
+| `npm run test:content` | PASS — 9/9 tests, including duplicate identifier and relationship checks. |
+| `npm run test:repository` | PASS — 3/3 tests. |
+| `npm run test:i18n` | PASS — runs the production build and localized route tests; build generated all 16 existing pages and all 6 i18n tests passed. |
+| Local Astro production preview at `/website/previous-editions/` and `/website/en/previous-editions/` | PASS — both returned HTTP 200; both rendered the correct event date, 84 speaker profiles, and 65 sessions. |
+| Rendered internal-link audit | PASS — 478 internal links across 16 rendered pages resolved, including local anchors. |
+| Accessibility / visual screenshot review | NOT RUN — no browser-based accessibility or screenshot review was available; a successful build is not evidence of accessibility. |
+
+## Preparation-document cleanup
+
+The five `docs/migration/` discovery documents have not been deleted. Their unresolved findings are still needed for organizer review and to prevent unverified sponsor, speaker, and agenda claims from being treated as facts. Revisit cleanup only after those blockers are resolved.
