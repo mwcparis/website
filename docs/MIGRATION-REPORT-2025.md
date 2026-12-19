@@ -61,6 +61,8 @@ The speaker agent reviewed all 84 profile pairs and revised 164 localized biogra
 
 ## Validation evidence
 
+During implementation, an intermediate `npm run check` caught a TypeScript narrowing issue after scoping the speaker list; the filter was split into two typed steps and the final check passed. An initial local preview request omitted the configured `/website/` base path and returned 404; requests using the deployment base path succeeded.
+
 | Command or check | Result |
 | --- | --- |
 | `npm run check` | PASS — 0 errors, 0 warnings, 0 hints. |
