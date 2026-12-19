@@ -16,9 +16,10 @@ Manage conference-edition information only when requested. Use this agent when a
 
 ## Existing architecture and boundaries
 
-- The only edition collection is defined in [`src/content.config.ts`](../../src/content.config.ts). Its current fields are `locale`, `title`, `description`, and `placeholder: true`; it has no dates, location, registration URL, agenda source, or relationship fields.
-- The current edition Markdown entries are illustrative placeholders, not actual conference records. Do not turn them into factual editions or invent schema fields. If requested event facts cannot be represented, report the limitation and request a separately authorized schema change.
-- Event/agenda page content uses the `pages` collection in [`src/content.config.ts`](../../src/content.config.ts). The agenda page is editorial Markdown; there is no structured event-specific agenda model.
+- The `editions` collection remains the event collection and is defined in [`src/content.config.ts`](../../src/content.config.ts). Structured fields and relationships are documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md).
+- Real event records use a shared `entityId`, localized `title` and `description`, common dates and venue, registration URL/provider, status, optional SEO metadata, and event-owned `sponsors` (`sponsorId`, `tier`) and `organizers` (`organizerId`, `role`) relationships.
+- `sessions` are related through each session's `eventId`; do not maintain a duplicate session list on events. Existing edition Markdown records remain explicitly illustrative placeholders, not conference records.
+- Event/agenda page content uses the unchanged `pages` collection. Structured sessions are separate records and Eventbrite registration data is not an agenda source.
 - Do not change the Astro architecture, schemas, routing, i18n, deployment, or content outside the task's requested scope.
 
 ## Required workflow

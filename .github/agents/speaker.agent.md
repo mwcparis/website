@@ -15,9 +15,10 @@ Manage speaker information only when requested. Use this agent for identity matc
 
 ## Existing architecture and boundaries
 
-- The `speakers` collection is defined in [`src/content.config.ts`](../../src/content.config.ts). Its current fields are `locale`, `name`, `role`, and `placeholder: true`; it does not support biography, photo, professional links, sessions, or event associations.
-- Current speaker entries are explicitly illustrative placeholders. Do not replace them with factual profiles or add unsupported frontmatter. If the requested profile cannot be represented, explain the missing fields and request a separately authorized schema change.
-- Do not add a new identity registry, duplicate schema, relationship convention, or image pipeline. Follow existing asset conventions only if verified in the repository.
+- The existing `speakers` collection is extended in [`src/content.config.ts`](../../src/content.config.ts). Structured fields and localization rules are documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md).
+- A real speaker has one stable `entityId`, a display `name`, professional `role`, localized `biography`, and optional organization, profile image, and public links. Locale records share the identity and factual profile fields; do not create a speaker per language or event.
+- Session participation is declared by session `speakerIds` and reverse session relationships are derived. Existing speaker files are illustrative placeholders and must not be replaced with invented profiles.
+- Do not add another identity registry, relationship convention, or image pipeline. Use images only when reuse rights are verified.
 
 ## Required workflow
 

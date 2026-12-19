@@ -2,6 +2,13 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { locales } from './i18n/config';
+import {
+  editionSchema,
+  organizerSchema,
+  sessionSchema,
+  speakerSchema,
+  sponsorSchema,
+} from './content/schemas';
 
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
@@ -15,32 +22,27 @@ const pages = defineCollection({
 
 const speakers = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/speakers' }),
-  schema: z.object({
-    locale: z.enum(locales),
-    name: z.string(),
-    role: z.string(),
-    placeholder: z.literal(true),
-  }),
+  schema: speakerSchema,
 });
 
 const sponsors = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/sponsors' }),
-  schema: z.object({
-    locale: z.enum(locales),
-    name: z.string(),
-    tier: z.string(),
-    placeholder: z.literal(true),
-  }),
+  schema: sponsorSchema,
 });
 
 const editions = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/editions' }),
-  schema: z.object({
-    locale: z.enum(locales),
-    title: z.string(),
-    description: z.string(),
-    placeholder: z.literal(true),
-  }),
+  schema: editionSchema,
 });
 
-export const collections = { pages, speakers, sponsors, editions };
+const sessions = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/sessions' }),
+  schema: sessionSchema,
+});
+
+const organizers = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/organizers' }),
+  schema: organizerSchema,
+});
+
+export const collections = { pages, speakers, sponsors, editions, sessions, organizers };

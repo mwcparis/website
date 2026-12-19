@@ -25,6 +25,8 @@ Use scripts defined in `package.json`; currently they include:
 
 - `npm run check` for Astro and TypeScript diagnostics.
 - `npm run build` for static generation and content schema validation.
+- `npm run validate:content` for cross-collection references and cross-locale entity consistency.
+- `npm run test:content` for content-schema and relationship tests.
 - `npm run test:i18n` when localized routes or translation consistency are affected.
 - `npm run test:repository` when repository metadata handling is affected.
 

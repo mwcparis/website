@@ -19,6 +19,7 @@ Manage general editorial pages only when requested. Use this agent for community
 - Editorial pages use the `pages` collection in [`src/content.config.ts`](../../src/content.config.ts), with `locale`, `pageSlug`, `title`, and `description` frontmatter. Markdown bodies provide page content.
 - The default locale is French and the available locales are French and English in [`src/i18n/config.ts`](../../src/i18n/config.ts). Page pairing and localized routes use the current conventions implemented in [`src/pages/[...slug].astro`](../../src/pages/[...slug].astro).
 - UI translations live in [`src/i18n/ui.ts`](../../src/i18n/ui.ts). Do not replace or extend the i18n architecture or move editorial page copy into UI translations without a task-specific reason.
+- Structured event and entity records have separate collection schemas documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md). This agent continues to own editorial pages; do not move page prose into entity records or change the page schema.
 - Do not change Astro components, visual design, routing, deployment, content schemas, or add an SEO framework. Use only metadata supported by the existing page schema and layout.
 
 ## Required workflow

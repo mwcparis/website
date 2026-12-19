@@ -49,3 +49,9 @@ The current collection schemas are in [`src/content.config.ts`](../../src/conten
 ## Migration constraint
 
 Do not add real records to the current `editions`, `speakers`, or `sponsors` collections: their schemas require `placeholder: true`, and their existing entries explicitly identify themselves as fictitious. A migration needing factual structured records or relationships is blocked until maintainers authorize a separate schema-capability task. Reuse the current collections and localization/routing conventions in that task; do not create duplicate collections or an undocumented ID convention.
+
+## Follow-up schema evolution
+
+The schema-capability work was authorized and implemented after this discovery snapshot. The existing `editions`, `speakers`, and `sponsors` collections now accept structured records while retaining the legacy placeholder shape; new `sessions` and `organizers` collections provide the previously missing entities. Stable `entityId` values pair localized records, sessions own event and speaker references, and event records own sponsor/tier and organizer/role participation. Cross-collection and cross-locale integrity is checked by `npm run validate:content`. See [`docs/CONTENT-SCHEMAS.md`](../CONTENT-SCHEMAS.md).
+
+This resolves the schema-only blockers identified above. It does not verify or authorize any factual records, establish source authority, or resolve image rights. No conference content was migrated as part of the schema evolution.

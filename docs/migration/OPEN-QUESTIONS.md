@@ -37,6 +37,6 @@ These questions require organizer, policy-owner, rights-holder, or maintainer de
 
 ## Architecture and migration approval
 
-22. Do maintainers authorize a separate schema-capability task? Current edition, speaker, and sponsor schemas require `placeholder: true`; there are no structured session or organizer collections or relationship fields.
-23. What relationships must be represented structurally (event-to-session, session-to-speaker, event-to-sponsor/organizer, registration, and historical edition links), and what stable identity convention should maintainers approve rather than deriving identity from filenames?
+22. **Resolved for schema capability:** the schema-evolution task was authorized. The existing edition, speaker, and sponsor collections support real structured records alongside their unchanged legacy placeholder shape; `sessions` and `organizers` collections were added. This does not authorize or verify factual records.
+23. **Resolved for the implemented relationships:** sessions own `eventId` and `speakerIds`; events own sponsor/tier and organizer/role participation; event session lists and reverse person relationships are derived. Locale variants share stable `entityId` values. Historical-edition links are not modeled because no requirement or verified relationship was established. See [CONTENT-SCHEMAS.md](../CONTENT-SCHEMAS.md).
 24. Which domain should be canonical after migration: `modern-workplace.pro`, `mwcparis.github.io/website/`, or another production domain? Are redirects or legacy URL preservation required?

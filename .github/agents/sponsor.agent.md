@@ -15,9 +15,10 @@ Manage sponsor information only when requested. Use this agent to verify sponsor
 
 ## Existing architecture and boundaries
 
-- The `sponsors` collection is defined in [`src/content.config.ts`](../../src/content.config.ts). Its current fields are `locale`, `name`, `tier`, and `placeholder: true`; it has no description, logo, URL, identity key, or edition relationship.
-- Current sponsor entries are explicitly illustrative placeholders. Do not present them as real sponsors or add unsupported fields. If the requested data cannot be represented, explain the limitation and request a separately authorized schema change.
-- Do not introduce a new sponsor registry, relationship convention, logo pipeline, or schema.
+- The existing `sponsors` collection is extended in [`src/content.config.ts`](../../src/content.config.ts). Structured fields and relationship rules are documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md).
+- A real sponsor uses one stable `entityId`, shared name, localized description, and optional website, logo, and public links. Locale records represent one organization, not separate sponsors.
+- Event participation and tier are recorded on the event's `sponsors` list as `{ sponsorId, tier }`; do not store a global tier on a reusable sponsor identity. Existing sponsor files remain illustrative placeholders.
+- Do not introduce another sponsor registry, relationship convention, or logo pipeline. Use logos only when reuse rights are verified.
 
 ## Required workflow
 

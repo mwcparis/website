@@ -6,9 +6,11 @@
     "dev": "astro dev",
     "start": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "npm run validate:content && astro build",
     "test:i18n": "npm run build && node --test tests/i18n.test.mjs",
+    "test:content": "node --experimental-strip-types --test tests/content.test.ts",
     "test:repository": "node --test tests/repository.test.mjs",
+    "validate:content": "node --experimental-strip-types scripts/validate-content.ts",
     "preview": "astro preview"
   },
   "license": "MIT",
@@ -21,7 +23,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   },
   "private": true
 }

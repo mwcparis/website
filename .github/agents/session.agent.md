@@ -16,9 +16,9 @@ Manage conference-session information only when requested. Use this agent to ver
 
 ## Existing architecture and boundaries
 
-- There is no `sessions` collection or structured agenda schema in [`src/content.config.ts`](../../src/content.config.ts). The agenda exists as Markdown in the `pages` collection, whose fields are `locale`, `pageSlug`, `title`, and `description`.
-- The existing agenda page is editorial content, not a session data model. Do not add session fields to page frontmatter, invent a session schema, or imply that speaker/event relationships are represented.
-- If structured session data or requested fields cannot be supported, explain the gap and request a separately authorized schema change. Do not create example sessions.
+- The `sessions` collection is defined in [`src/content.config.ts`](../../src/content.config.ts), with its fields and relationship rules documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md). The editorial agenda remains in the unchanged `pages` collection.
+- A session has a stable `entityId`, localized title/description, one `eventId`, zero or more `speakerIds`, zoned start/end times, and optional room, format, source URL, track, and topic.
+- Session records own their event and speaker relationships. Do not add duplicate event session lists or speaker-side session lists, and do not create example sessions.
 
 ## Required workflow
 

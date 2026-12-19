@@ -11,12 +11,14 @@ Use this skill when adding or updating an event, speaker, sponsor, organizer, se
 
 - Inspect all relevant collection entries, including language variants and earlier editions, before proposing a new entity.
 - Compare verified distinguishing details, not just display names. Treat likely matches as candidates for human confirmation; do not merge records or decide identity from a name alone.
-- Reuse a verified identity across editions when the existing content model supports that relationship. Do not create one person or sponsor record per edition just to represent participation.
-- Check existing links and references for target, locale, and consistency. Report broken or ambiguous references.
+- Use the stable `entityId` defined by the relevant collection schema. Locale variants share one `entityId`; do not create an identity per language or event.
+- Reuse a verified speaker, sponsor, or organizer identity across editions. Event participation and sponsor tiers / organizer roles belong to the event's `sponsors` and `organizers` fields.
+- Sessions own their `eventId` and `speakerIds`. Derive event session lists and reverse person relationships rather than storing duplicate links.
+- Check that shared factual fields match across locale variants, and run `npm run validate:content` to detect duplicate IDs and broken references.
 
 ## Schema limits
 
 - Inspect [`src/content.config.ts`](../../../src/content.config.ts) before adding any relationship.
-- The current schemas do not define entity IDs, foreign keys, event participation, speaker-to-session, sponsor-to-edition, or organizer relationships. The repository has no structured organizer or session collection.
-- Do not invent frontmatter keys, use filenames as undocumented global identifiers, or imply a relationship is recorded when it is not. Explain unsupported links and request a separately authorized schema change.
+- Collection fields and relationship rules are documented in [`docs/CONTENT-SCHEMAS.md`](../../../docs/CONTENT-SCHEMAS.md). Use only those schema fields; filenames are not global identifiers.
+- References are stable string identifiers validated across collections; placeholder entries are not valid targets. A requested relationship not represented in the documented schemas remains unsupported.
 - A suspected duplicate, unclear identity, or missing target must be surfaced for review, not silently resolved.
