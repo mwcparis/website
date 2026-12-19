@@ -1,28 +1,34 @@
 ---
 import Container from './Container.astro';
 import { path } from '../lib/site';
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale).hero;
 ---
 <section class="hero">
   <Container class="hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="status-dot"></span> A COMMUNITY-LED CONFERENCE · PARIS</p>
-      <h1>Better work<br />starts <em>together.</em></h1>
-      <p class="hero-description">A place to connect, share ideas, and shape the future of the modern workplace. Welcome to the community.</p>
+      <p class="eyebrow"><span class="status-dot"></span> {t.eyebrow}</p>
+      <h1>{t.titleStart}<br /><em>{t.titleEnd}</em></h1>
+      <p class="hero-description">{t.description}</p>
       <div class="button-row">
-        <a class="button button-dark" href={path('conference/')}>Discover the conference <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="#community">Get to know us <span aria-hidden="true">↓</span></a>
+        <a class="button button-dark" href={path('conference/', locale)}>{t.discoverConference} <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="#community">{t.getToKnowUs} <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="hero-note"><span aria-hidden="true">✳</span> Made by the community, for the community.</p>
+      <p class="hero-note"><span aria-hidden="true">✳</span> {t.note}</p>
     </div>
     <div class="hero-art" aria-hidden="true">
       <div class="art-grid"></div>
       <div class="art-orbit orbit-one"></div>
       <div class="art-orbit orbit-two"></div>
-      <div class="art-circle"><span>ideas<br />meet<br /><i>people.</i></span></div>
-      <div class="art-tag tag-top"><span>✳</span> CONNECT & SHARE</div>
-      <div class="art-tag tag-bottom"><span>●</span> THE FUTURE IS COLLABORATIVE</div>
+      <div class="art-circle"><span>{t.artLine1}<br />{t.artLine2}<br /><i>{t.artLine3}</i></span></div>
+      <div class="art-tag tag-top"><span>✳</span> {t.artTagTop}</div>
+      <div class="art-tag tag-bottom"><span>●</span> {t.artTagBottom}</div>
       <span class="art-spark">✳</span>
     </div>
   </Container>
-  <div class="hero-bottom"><Container><span>THE MODERN WORKPLACE, TOGETHER</span><span>SCROLL TO EXPLORE ↓</span></Container></div>
+  <div class="hero-bottom"><Container><span>{t.footerLine}</span><span>{t.scrollLabel} ↓</span></Container></div>
 </section>

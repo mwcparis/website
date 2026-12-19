@@ -1,8 +1,12 @@
 ---
-interface Props { name: string; role: string; index: number }
-const { name, role, index } = Astro.props;
+import { defaultLocale, type Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { name: string; role: string; index: number; locale?: Locale }
+const { name, role, index, locale = defaultLocale } = Astro.props;
+const t = getTranslations(locale);
 ---
 <article class="speaker-card">
   <div class:list={['speaker-portrait', `portrait-${index % 3}`]} aria-hidden="true"><span>✳</span></div>
-  <div class="card-content"><p class="card-kicker">SPEAKER PLACEHOLDER</p><h3>{name}</h3><p>{role}</p></div>
+  <div class="card-content"><p class="card-kicker">{t.cards.speakerPlaceholder}</p><h3>{name}</h3><p>{role}</p></div>
 </article>

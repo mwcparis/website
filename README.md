@@ -22,6 +22,7 @@ The site uses `/website/` as its base path, including during local development. 
 - `src/components/` contains reusable Astro UI components. Navigation uses native HTML and requires no client-side JavaScript.
 - `src/pages/` contains the homepage, Markdown page route and robots endpoint.
 - `src/content/` holds Markdown collections, validated by `src/content.config.ts`.
+- `src/i18n/` holds the supported locales and the shared UI translation dictionaries.
 - `src/styles/global.css` contains Tailwind's import, theme tokens and shared responsive styles.
 - `astro.config.mjs` configures static output, the GitHub Pages base path and sitemap integration.
 
@@ -29,27 +30,42 @@ The organization avatar is served directly from GitHub at an appropriately sized
 
 ## Content
 
-All collection files are Markdown with YAML frontmatter. Page filenames become URLs (for example, `pages/contact.md` becomes `/website/contact/`).
+All collection files are Markdown with YAML frontmatter. Each page declares its locale and URL slug (for example, the French page with `slug: contact` is published at `/website/contact/`). Non-default locales use a locale prefix, such as `/website/en/contact/`.
 
 | Collection | Required frontmatter | Purpose |
 | --- | --- | --- |
-| `pages` | `title: string`, `description: string` | Editorial pages and SEO descriptions |
-| `speakers` | `name: string`, `role: string`, `placeholder: true` | Example speaker cards |
-| `sponsors` | `name: string`, `tier: string`, `placeholder: true` | Example sponsor cards |
-| `editions` | `title: string`, `description: string`, `placeholder: true` | Example edition entries |
+| `pages` | `locale: supported locale`, `slug: string`, `title: string`, `description: string` | Localized editorial pages and SEO descriptions |
+| `speakers` | `locale: supported locale`, `name: string`, `role: string`, `placeholder: true` | Example speaker cards |
+| `sponsors` | `locale: supported locale`, `name: string`, `tier: string`, `placeholder: true` | Example sponsor cards |
+| `editions` | `locale: supported locale`, `title: string`, `description: string`, `placeholder: true` | Example edition entries |
 
 For example:
 
 ```md
 ---
-title: Conference
-description: A community-led gathering for the modern workplace.
+locale: fr
+slug: conference
+title: La conférence
+description: Un rendez-vous porté par la communauté du monde du travail.
 ---
 
-This page is a placeholder.
+Cette page est provisoire.
 ```
 
-The `placeholder: true` constraint deliberately prevents the sample collections from being mistaken for real content. Extend the schemas and presentation when actual content is introduced; do not treat the sample cards as announcements. Add or update navigation links in `src/lib/site.ts` when adding pages.
+The `placeholder: true` constraint deliberately prevents the sample collections from being mistaken for real content. Extend the schemas and presentation when actual content is introduced; do not treat the sample cards as announcements. Add or update navigation links in `src/i18n/ui.ts` when adding pages.
+
+## Localization
+
+The site remains fully static. Astro generates each localized route at build time; there is no runtime translation service or client-side i18n framework. French (`fr`) is the default locale and keeps the existing unprefixed URLs. The UI strings live in `src/i18n/ui.ts`, while page metadata and editorial content live in locale-tagged Markdown. Content collections are filtered by the current locale.
+
+To add a language:
+
+1. Add its locale code to `src/i18n/config.ts` (and therefore Astro's locale routing).
+2. Add a complete UI dictionary in `src/i18n/ui.ts`, matching the French dictionary's keys.
+3. Add translated Markdown entries with that locale and the corresponding page `slug`; non-default pages are generated below `/<locale>/`.
+4. Add translated speaker, sponsor, and edition entries as needed. The localized homepage route is generated for each non-default locale.
+
+Only locales listed in `src/i18n/config.ts` are buildable. No alternate language or language switcher is published until translations are available.
 
 ## Theme customization
 

@@ -1,6 +1,8 @@
 ---
-title: Contact
-description: Connect with the Modern Workplace Conference Paris community.
+locale: fr
+slug: contact
+title: Nous contacter
+description: Échangez avec la communauté Modern Workplace Conference Paris.
 ---
 
-This page is a placeholder. Contact information will be added in a future phase.
+Cette page est provisoire. Les coordonnées seront ajoutées ultérieurement.
