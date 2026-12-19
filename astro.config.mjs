@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://mwcparis.github.io',
   base: '/website',
+  trailingSlash: 'always',
   output: 'static',
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
