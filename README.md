@@ -18,6 +18,9 @@ npm run preview   # preview the production build
 
 The site uses `/website/` as its base path, including during local development. Open the URL printed by Astro, followed by `/website/`.
 
+See the [contributor validation guidance](docs/CONTRIBUTING.md) for all local
+checks, PR evidence, and required status check configuration.
+
 ## Architecture
 
 - `src/layouts/` contains the shared document layout, metadata, header and footer.
