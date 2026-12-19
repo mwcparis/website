@@ -7,6 +7,8 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "astro build",
+    "test:i18n": "npm run build && node --test tests/i18n.test.mjs",
+    "test:repository": "node --test tests/repository.test.mjs",
     "preview": "astro preview"
   },
   "license": "MIT",

@@ -7,7 +7,7 @@ const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
     locale: z.enum(locales),
-    slug: z.string(),
+    pageSlug: z.string(),
     title: z.string(),
     description: z.string(),
   }),

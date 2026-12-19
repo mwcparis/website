@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: agenda
+pageSlug: agenda
 title: Agenda
 description: Des idées et des échanges autour du monde du travail.
 ---

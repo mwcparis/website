@@ -1,6 +1,8 @@
 ---
 import Container from './Container.astro';
+import Brand from './Brand.astro';
 import { path } from '../lib/site';
+import { repositoryUrl } from '../lib/repository';
 import { defaultLocale, type Locale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 
@@ -12,6 +14,7 @@ const t = getTranslations(locale);
   <Container>
     <div class="footer-top">
       <div>
+        <Brand locale={locale} />
         <p class="footer-title">{t.footer.title}<br /><span>{t.footer.titleEmphasis}</span></p>
         <p>{t.footer.description}</p>
       </div>
@@ -23,6 +26,7 @@ const t = getTranslations(locale);
         <span class="footer-label">{t.footer.information}</span>
         <a href={path('code-of-conduct/', locale)}>{t.footer.codeOfConduct}</a>
         <a href={path('contact/', locale)}>{t.footer.contact}</a>
+        {repositoryUrl && <a href={repositoryUrl}>{t.footer.github}</a>}
       </nav>
     </div>
     <div class="footer-bottom">

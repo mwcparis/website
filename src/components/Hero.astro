@@ -11,8 +11,8 @@ const t = getTranslations(locale).hero;
 <section class="hero">
   <Container class="hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="status-dot"></span> {t.eyebrow}</p>
-      <h1>{t.titleStart}<br /><em>{t.titleEnd}</em></h1>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> {t.eyebrow}</p>
+      <h1>Modern Workplace<br />Conference <em>Paris</em></h1>
       <p class="hero-description">{t.description}</p>
       <div class="button-row">
         <a class="button button-dark" href={path('conference/', locale)}>{t.discoverConference} <span aria-hidden="true">↗</span></a>

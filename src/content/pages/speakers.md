@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: speakers
+pageSlug: speakers
 title: Intervenants
 description: Les idées, expériences et points de vue de la communauté.
 ---

@@ -1,12 +1,12 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { siteName } from '../lib/site';
-import { defaultLocale, type Locale } from '../i18n/config';
+import { path, siteName } from '../lib/site';
+import { defaultLocale, locales, type Locale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 import '../styles/global.css';
-interface Props { title?: string; description?: string; locale?: Locale }
-const { title, description, locale = defaultLocale } = Astro.props;
+interface Props { title?: string; description?: string; locale?: Locale; slug?: string; availableLocales?: readonly Locale[] }
+const { title, description, locale = defaultLocale, slug = '', availableLocales = locales } = Astro.props;
 const t = getTranslations(locale);
 const pageDescription = description ?? t.siteDescription;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
@@ -20,6 +20,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={pageDescription} />
     <meta name="theme-color" content="#f8f7f3" />
     <link rel="canonical" href={canonical} />
+    {availableLocales.map((language) => <link rel="alternate" hreflang={language} href={new URL(path(slug, language), Astro.site)} />)}
+    {availableLocales.includes(defaultLocale) && <link rel="alternate" hreflang="x-default" href={new URL(path(slug, defaultLocale), Astro.site)} />}
     <link rel="icon" href="https://github.com/mwcparis.png?s=96" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
@@ -33,7 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">{t.accessibility.skipToContent}</a>
-    <Header locale={locale} />
+    <Header locale={locale} slug={slug} availableLocales={availableLocales} />
     <main id="main"><slot /></main>
     <Footer locale={locale} />
   </body>

@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: sponsors
+pageSlug: sponsors
 title: Partenaires
 description: Soutenir une communauté qui partage et apprend ensemble.
 ---

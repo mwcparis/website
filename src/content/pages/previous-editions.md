@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: previous-editions
+pageSlug: previous-editions
 title: Éditions précédentes
 description: Retour sur le parcours de la communauté.
 ---

@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: conference
+pageSlug: conference
 title: La conférence
 description: Un rendez-vous porté par la communauté du monde du travail.
 ---

@@ -10,16 +10,19 @@ export async function getStaticPaths() {
   const pages = await getCollection('pages');
   return pages.map((page) => {
     const locale = page.data.locale;
-    const slug = locale === defaultLocale ? page.data.slug : `${locale}/${page.data.slug}`;
-    return { params: { slug }, props: { page, locale } };
+    const slug = locale === defaultLocale ? page.data.pageSlug : `${locale}/${page.data.pageSlug}`;
+    const availableLocales = pages
+      .filter((entry) => entry.data.pageSlug === page.data.pageSlug)
+      .map((entry) => entry.data.locale);
+    return { params: { slug }, props: { page, locale, availableLocales } };
   });
 }
 
-const { page, locale } = Astro.props;
+const { page, locale, availableLocales } = Astro.props;
 const { Content } = await render(page);
 const t = getTranslations(locale);
 ---
-<BaseLayout title={page.data.title} description={page.data.description} locale={locale}>
+<BaseLayout title={page.data.title} description={page.data.description} locale={locale} slug={`${page.data.pageSlug}/`} availableLocales={availableLocales}>
   <section class="page-section">
     <Container>
       <a class="back-link" href={path('', locale)}>← {t.page.backToHome}</a>

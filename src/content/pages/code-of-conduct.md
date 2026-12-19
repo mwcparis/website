@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: code-of-conduct
+pageSlug: code-of-conduct
 title: Code de conduite
 description: Pour une communauté accueillante et respectueuse.
 ---

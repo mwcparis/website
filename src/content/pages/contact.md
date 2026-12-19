@@ -1,6 +1,6 @@
 ---
 locale: fr
-slug: contact
+pageSlug: contact
 title: Nous contacter
 description: Échangez avec la communauté Modern Workplace Conference Paris.
 ---
