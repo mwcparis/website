@@ -22,6 +22,8 @@ const homeEntries = await getCollection('pages', ({ data }) => data.pageSlug ===
 if (homeEntries.length !== 1) throw new Error(`Expected one homepage content entry for ${locale}; found ${homeEntries.length}`);
 const homePage = homeEntries[0];
 const { Content } = await render(homePage);
+const featuredSpeakerIds = homePage.data.featuredSpeakerIds;
+if (!featuredSpeakerIds) throw new Error(`Homepage content for ${locale} must define featuredSpeakerIds`);
 const speakerEditionId = 'mwcp-2025';
 const sponsorEditionId = 'mwcp-2026';
 const editionEntry = (await getCollection('editions', ({ data }) => data.locale === locale))
@@ -29,12 +31,18 @@ const editionEntry = (await getCollection('editions', ({ data }) => data.locale 
 const edition = editionEntry && 'entityId' in editionEntry.data ? editionEntry.data : undefined;
 const sessions = await getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === speakerEditionId);
 const speakerIds = new Set(sessions.flatMap(({ data }) => data.speakerIds));
-const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale))
+const speakerEntries = (await getCollection('speakers', ({ data }) => data.locale === locale))
   .map(({ data }) => data)
-  .filter((data) => 'entityId' in data)
-  .filter((data) => speakerIds.has(data.entityId) && data.profileImage)
-  .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
-  .slice(0, 3);
+  .filter((data) => 'entityId' in data);
+const speakersById = new Map(speakerEntries.map((speaker) => [speaker.entityId, speaker]));
+const speakers = featuredSpeakerIds.map((speakerId) => {
+  const speaker = speakersById.get(speakerId);
+  if (!speaker) throw new Error(`Homepage for ${locale} references missing speaker "${speakerId}"`);
+  if (!speakerIds.has(speakerId)) {
+    throw new Error(`Homepage for ${locale} references speaker "${speakerId}" without a ${speakerEditionId} session`);
+  }
+  return speaker;
+});
 const sponsorEntries = (await getCollection('sponsors', ({ data }) => data.locale === locale))
   .map(({ data }) => data)
   .filter((data) => 'entityId' in data);
@@ -86,15 +94,26 @@ const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold')
       <div class="section-top"><SectionHeading eyebrow={t.home.speakersEyebrow} title={t.home.speakersTitle} description={t.home.speakersDescription} /><a class="arrow-link" href={path('speakers/', locale)}>{t.home.speakersLink} <span aria-hidden="true">↗</span></a></div>
       {speakers.length > 0 && (
         <div class="home-showcase">
-          <div class="home-showcase-heading"><h3>{t.home.speakersShowcase}</h3><span>{t.home.speakersPhotos}</span></div>
-          <ul class="home-speakers">
-            {speakers.map((speaker) => (
-              <li class="home-speaker">
-                {speaker.profileImage && <img src={assetPath(speaker.profileImage)} alt="" width="96" height="96" loading="lazy" decoding="async" />}
-                <div><h4>{speaker.name}</h4><p>{speaker.biography}</p></div>
-              </li>
-            ))}
-          </ul>
+          <div class="home-showcase-heading"><span>{t.home.speakersPhotos}</span></div>
+          <div class="home-speaker-carousel" data-speaker-carousel role="region" aria-roledescription={t.home.speakersCarousel} aria-label={t.home.speakersTitle}>
+            <ul class:list={['home-speakers', { 'home-speakers--compact': speakers.length < 4 }]} tabindex="0">
+              {speakers.map((speaker) => (
+                <li class="home-speaker-slide">
+                  <article class="home-speaker-card">
+                    {speaker.profileImage
+                      ? <img src={assetPath(speaker.profileImage)} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                      : <span class="home-speaker-avatar" aria-hidden="true">{speaker.name.slice(0, 1)}</span>}
+                    <h4>{speaker.name}</h4>
+                    <p>{speaker.biography}</p>
+                  </article>
+                </li>
+              ))}
+            </ul>
+            <div class="home-speaker-controls" data-speaker-controls hidden>
+              <button type="button" data-speaker-previous aria-label={t.home.speakersPrevious}><span aria-hidden="true">←</span></button>
+              <button type="button" data-speaker-next aria-label={t.home.speakersNext}><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
         </div>
       )}
     </Container>
@@ -170,3 +189,36 @@ const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold')
   </section>
   <CallToAction locale={locale} />
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-speaker-carousel]').forEach((carousel) => {
+    const list = carousel.querySelector<HTMLUListElement>('.home-speakers');
+    const controls = carousel.querySelector<HTMLElement>('[data-speaker-controls]');
+    const previous = carousel.querySelector<HTMLButtonElement>('[data-speaker-previous]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-speaker-next]');
+    if (!list || !controls || !previous || !next) return;
+
+    const updateControls = () => {
+      const maxScroll = list.scrollWidth - list.clientWidth;
+      controls.hidden = maxScroll <= 1;
+      previous.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= maxScroll - 1;
+    };
+
+    const scroll = (direction: -1 | 1) => {
+      const firstSlide = list.querySelector<HTMLElement>('.home-speaker-slide');
+      if (!firstSlide) return;
+      const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+      list.scrollBy({
+        left: direction * (firstSlide.getBoundingClientRect().width + gap),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    };
+
+    previous.addEventListener('click', () => scroll(-1));
+    next.addEventListener('click', () => scroll(1));
+    list.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+    updateControls();
+  });
+</script>

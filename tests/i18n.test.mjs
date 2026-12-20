@@ -5,6 +5,11 @@ import { parse } from 'yaml';
 
 const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
 const readPage = (route) => readFile(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
+const parseFrontmatter = (markdown) => {
+  const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  assert.ok(match, 'Expected YAML frontmatter');
+  return parse(match[1]);
+};
 
 test('each French and English page links to its matching translation', async () => {
   for (const slug of slugs) {
@@ -77,29 +82,51 @@ test('homepage topic cards show local decorative illustrations in both languages
   }
 });
 
-test('homepage showcases 2025 speakers and 2026 Gold partners separately from the organizer', async () => {
-  for (const [prefix, speakersLabel, partnersLabel] of [
-    ['', 'Quelques intervenant·es de l’édition 2025', 'Partenaires Gold de l’édition 2026'],
-    ['en/', 'A few speakers from the 2025 edition', 'Gold partners of the 2026 edition'],
+test('homepage curates 2025 speakers and shows 2026 Gold partners separately from the organizer', async () => {
+  let sharedFeaturedSpeakerIds;
+  for (const [prefix, speakersLabel, photosLabel, partnersLabel] of [
+    ['', 'Des points de vue à partager.', 'Photos : Sessionize', 'Partenaires Gold de l’édition 2026'],
+    ['en/', 'Perspectives worth sharing.', 'Photos: Sessionize', 'Gold partners of the 2026 edition'],
   ]) {
+    const localeDirectory = prefix ? 'en/' : '';
+    const homepageMarkdown = await readFile(new URL(`../src/content/pages/${localeDirectory}home.md`, import.meta.url), 'utf8');
+    const featuredSpeakerIds = parseFrontmatter(homepageMarkdown).featuredSpeakerIds;
+    assert.ok(Array.isArray(featuredSpeakerIds) && featuredSpeakerIds.length > 0 && featuredSpeakerIds.length <= 10);
+    if (sharedFeaturedSpeakerIds) assert.deepEqual(featuredSpeakerIds, sharedFeaturedSpeakerIds);
+    else sharedFeaturedSpeakerIds = featuredSpeakerIds;
+
     const html = await readPage(prefix);
     const speakers = html.match(/<section class="section compact-section speakers-section">[\s\S]*?<\/section>/)?.[0];
     const partners = html.match(/<section class="section compact-section sponsor-section">[\s\S]*?<\/section>/)?.[0];
-    assert.ok(speakers?.includes(speakersLabel));
+    assert.ok(speakers?.includes(speakersLabel) && speakers.includes(photosLabel));
     assert.ok(partners?.includes(partnersLabel));
     assert.ok(speakers.includes(`href="/website/${prefix}speakers/"`));
     assert.ok(partners.includes(`href="/website/${prefix}sponsors/"`));
-    const speakerCards = [...speakers.matchAll(/<li class="home-speaker">[\s\S]*?<\/li>/g)].map(([card]) => card);
-    assert.equal(speakerCards.length, 3);
-    for (const [index, name] of ['Chloé Moreau', 'Fiona Fruhinsholz', 'Jeff Angama'].entries()) {
-      assert.ok(speakerCards[index].includes(name));
-      assert.match(speakerCards[index], /<img src="https:\/\/cdn\.sessionize\.com\/image\/[^"]+" alt=""/);
+    const speakerCards = [...speakers.matchAll(/<li class="home-speaker-slide">[\s\S]*?<\/li>/g)].map(([card]) => card);
+    assert.equal(speakerCards.length, featuredSpeakerIds.length);
+    if (featuredSpeakerIds.length < 4) assert.ok(speakers.includes('home-speakers--compact'));
+    for (const [index, speakerId] of featuredSpeakerIds.entries()) {
+      const speakerMarkdown = await readFile(new URL(`../src/content/speakers/${localeDirectory}${speakerId}.md`, import.meta.url), 'utf8');
+      const speaker = parseFrontmatter(speakerMarkdown);
+      assert.ok(speakerCards[index].includes(speaker.name));
+      assert.ok(!/<a\b/.test(speakerCards[index]));
+      if (speaker.profileImage) {
+        assert.ok(speakerCards[index].includes(`src="${speaker.profileImage}"`));
+      }
+      assert.ok(
+        /<img src="[^"]+" alt=""/.test(speakerCards[index])
+          || speakerCards[index].includes('<span class="home-speaker-avatar'),
+      );
     }
+    assert.ok(speakers.includes('data-speaker-previous') && speakers.includes('data-speaker-next'));
+    assert.ok(speakers.includes(prefix ? 'aria-label="Previous speaker"' : 'aria-label="Intervenant·e précédent·e"'));
     const list = partners.match(/<ul class="home-partners">[\s\S]*?<\/ul>/)?.[0];
     assert.ok(list);
     for (const name of ['Orange Business', 'Expertime', 'PowerSyncPro', 'Uni5 Technologies']) {
       assert.ok(list.includes(name));
     }
+    assert.ok(list.includes('src="/website/images/sponsors/orange-business.svg"'));
+    await readFile(new URL('../dist/images/sponsors/orange-business.svg', import.meta.url));
     assert.equal((list.match(/class="home-partner"/g) ?? []).length, 4);
     assert.ok(!list.includes('Epitech') && !list.includes('AvePoint'));
     assert.ok(!list.includes('aMP Community'));

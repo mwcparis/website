@@ -15,7 +15,7 @@ All structured records use `locale` (`fr` or `en`) and a stable kebab-case `enti
 | `speakers` | `locale`, `entityId`, `name`, `role`, `biography` | `organization`, `profileImage`, `links` |
 | `sponsors` | `locale`, `entityId`, `name`, `description` | `websiteUrl`, `logo`, `links` |
 | `organizers` | `locale`, `entityId`, `displayName`, `biography` | `profileImage`, `links` |
-| `pages` | Existing `locale`, `pageSlug`, `title`, `description` | No schema changes; Markdown body and route pairing remain as before |
+| `pages` | Existing `locale`, `pageSlug`, `title`, `description` | `featuredSpeakerIds` on the homepage; Markdown body and route pairing remain as before |
 
 `role` on a speaker is their professional title. `links` is a list of `{ label, url }`; URLs must use HTTP or HTTPS. Image fields accept a repository-relative path beginning with `/` or `./`, or an HTTP(S) URL. Provide images only when the reuse rights are verified.
 
@@ -36,7 +36,14 @@ Astro validates each record against Zod during content loading/build. `npm run v
 
 French remains the default language; supported locales remain `fr` and `en`. As with editorial pages, each translation is a locale-specific Markdown entry, and the English variant lives under that collection's `en/` directory. Unlike separate identities, localized entity entries share one `entityId`. Shared factual metadata is repeated consistently; reader-facing text is localized. A locale may be absent until its translation is approved—do not invent translations to complete a pair.
 
-Editorial page frontmatter, paired `pageSlug`, localized routes, and existing SEO title/description behavior are unchanged. Event SEO metadata is optional and localized through the event's locale-specific entry.
+Existing editorial page fields, paired `pageSlug`, localized routes, and SEO title/description behavior are unchanged. Event SEO metadata is optional and localized through the event's locale-specific entry.
+
+The homepage may set up to 10 `featuredSpeakerIds` to curate its speaker
+carousel. Each value is a stable speaker `entityId`; the French and English
+homepages should list the same IDs in the same order. The build verifies that
+every selected speaker exists in that locale and has a session in the 2025
+edition. Speaker names, biographies, and available profile images continue to
+come from the speaker collection rather than being duplicated on the page.
 
 ## Examples
 

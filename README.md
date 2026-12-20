@@ -76,6 +76,107 @@ sous la seconde ligne `---`. Les autres textes de l'accueil restent dans
 [`src/i18n/ui.ts`](src/i18n/ui.ts). Les contrôles automatiques vérifient la
 construction du site ; une relecture reste nécessaire avant publication.
 
+### Créer ou modifier une session
+
+Pour une édition en cours, modifiez la session dans **Sessionize** : l'agenda
+en direct ne lit pas les fichiers Markdown du dépôt. Ne maintenez pas une
+seconde copie de ces sessions pendant l'événement.
+
+Pour une édition archivée :
+
+1. Vérifiez que l'édition existe dans [`src/content/editions/`](src/content/editions/)
+   et que les intervenant·es existent dans
+   [`src/content/speakers/`](src/content/speakers/). Réutilisez leurs `entityId`,
+   sans créer de nouvelles identités pour une même personne.
+2. Créez ou modifiez un fichier dans
+   [`src/content/sessions/`](src/content/sessions/) en suivant le
+   [modèle de session](docs/CONTENT-TEMPLATES.md#session).
+3. Renseignez `locale`, `entityId`, `eventId`, `title`, `description`,
+   `speakerIds`, `startTime` et `endTime`. `eventId` doit correspondre à
+   l'`entityId` de l'édition, et les dates-heures doivent inclure un fuseau
+   horaire. Conservez la source vérifiée dans `sourceUrl`.
+4. Ajoutez la traduction approuvée dans
+   [`src/content/sessions/en/`](src/content/sessions/en/) avec `locale: en`
+   et les mêmes identifiants, horaires et informations factuelles.
+5. Validez et proposez une pull request. L'agenda de l'édition est généré depuis
+   ces données ; il n'est pas nécessaire de créer une page Astro par session.
+
+### Archiver une édition
+
+L'archivage est une opération manuelle et relue, pas une synchronisation
+automatique avec Sessionize.
+
+1. Confirmez que l'édition est entièrement terminée et récupérez son URL
+   officielle Sessionize ainsi que son programme final.
+2. Vérifiez les sessions réellement présentées et archivez les profils
+   d'intervenant·es, puis les sessions, dans les collections Markdown.
+3. Créez ou mettez à jour les fichiers français et anglais de l'édition dans
+   [`src/content/editions/`](src/content/editions/) en suivant le
+   [modèle d'édition précédente](docs/CONTENT-TEMPLATES.md#previous-edition).
+   Utilisez `status: completed` uniquement après vérification.
+4. Vérifiez séparément les dates, le lieu, les inscriptions, les partenaires,
+   leurs niveaux de partenariat et les rôles de l'équipe d'organisation :
+   une URL Sessionize ne suffit pas à confirmer ces informations.
+5. Validez les références, les traductions et les droits des images avant
+   d'ouvrir une pull request.
+
+Suivez la [procédure complète d'archivage](docs/CONTENT-WORKFLOW.md) pour les
+sources, les relations entre collections et les points de relecture.
+
+### Modifier les cartes de l'accueil
+
+La section « Des points de vue à partager. » / « Perspectives worth sharing. »
+utilise une sélection manuelle d'intervenant·es, pas une liste automatiquement
+importée depuis Sessionize.
+
+1. Ouvrez [`src/content/pages/home.md`](src/content/pages/home.md) et
+   [`src/content/pages/en/home.md`](src/content/pages/en/home.md).
+2. Ajoutez, retirez ou réordonnez les identifiants dans `featuredSpeakerIds`.
+   La liste accepte **10 cartes maximum**, sans doublon ; son ordre détermine
+   celui des cartes. Gardez les mêmes identifiants dans le même ordre dans les
+   deux langues. Une liste vide (`featuredSpeakerIds: []`) masque les cartes.
+3. Utilisez l'`entityId` d'un profil existant dans
+   [`src/content/speakers/`](src/content/speakers/), pas simplement son nom.
+   Actuellement, chaque profil sélectionné doit exister dans les deux langues
+   et être associé à une session de l'édition **2025**.
+4. Pour modifier le nom, la biographie ou le portrait, modifiez le profil
+   d'intervenant·e et sa version anglaise, pas les fichiers de l'accueil.
+   Le champ facultatif `profileImage` indique le chemin local ou l'URL du
+   portrait, après vérification des droits ; sans image, la carte affiche
+   l'initiale du nom. Ajouter un identifiant ne récupère pas automatiquement
+   une photo depuis Sessionize.
+
+Exemple de sélection utilisant des identifiants existants :
+
+```yaml
+featuredSpeakerIds:
+  - sessionize-5671f156-3a5c-4886-aa52-5d090dc65420
+  - sessionize-6c6905aa-6922-4a0c-92f5-cf64772cca48
+```
+
+Les flèches apparaissent lorsque les cartes dépassent la largeur disponible.
+Les cartes de partenaires Gold de 2026 sont, elles, générées depuis les
+relations `sponsors` de l'édition ; elles ne se configurent pas dans
+`featuredSpeakerIds`.
+
+### Valider une modification de contenu
+
+Depuis la racine du dépôt, lancez les contrôles pertinents avant la relecture :
+
+```sh
+npm run validate:content
+npm run test:content
+npm run check
+npm run test:i18n # inclut la construction et les tests des pages FR/EN
+```
+
+Vérifiez aussi visuellement les pages concernées avec `npm run dev`, notamment
+l'ordre des cartes, les portraits et le défilement du carrousel sur mobile.
+Les contrôles automatiques ne prouvent pas l'exactitude des informations ni
+les droits de réutilisation des images. Consultez les
+[schémas de contenu](docs/CONTENT-SCHEMAS.md) et les
+[consignes de validation des contributions](docs/CONTRIBUTING.md).
+
 ### Sessionize 2026
 
 L'agenda et le mur des intervenants 2026 utilisent les vues intégrées Sessionize
@@ -103,12 +204,9 @@ La page principale des partenaires présente uniquement l'édition la plus
 récente, même si sa liste de partenaires est vide. Le champ
 `logo` pointe vers un fichier local dans `public/images/sponsors/`.
 
-L'accueil présente les partenaires Gold de 2026 à partir de ces mêmes données et
-jusqu'à trois intervenant·es associé·es à une session 2025, par ordre
-alphabétique parmi les profils disposant d'un `profileImage` dans
-`src/content/speakers/`. Renseigner la même image dans la version `en/`, après
-vérification de l'identité et des autorisations. Les portraits distants restent
-dépendants de Sessionize.
+L'accueil présente les partenaires Gold de 2026 à partir de ces mêmes données
+et les intervenant·es sélectionné·es dans `featuredSpeakerIds`, comme expliqué
+ci-dessus. Les portraits distants restent dépendants de leur hébergeur.
 
 La section souvenirs de l'accueil réutilise les photos locales et propose des
 liens vers les photos Facebook et les vidéos YouTube de la communauté. Ces

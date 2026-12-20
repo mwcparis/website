@@ -17,6 +17,9 @@ const pages = defineCollection({
     pageSlug: z.string(),
     title: z.string(),
     description: z.string(),
+    featuredSpeakerIds: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(10)
+      .refine((ids) => new Set(ids).size === ids.length, 'Featured speaker IDs must be unique')
+      .optional(),
   }),
 });
 

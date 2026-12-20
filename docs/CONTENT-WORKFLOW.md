@@ -59,6 +59,12 @@ require a separately authorized routing and rendering change.
   and image permissions are confirmed. Sessionize is read-only for this
   workflow; archive reviewed records in the repository rather than synchronizing
   automatically.
+- To curate up to 10 homepage speaker carousel cards, edit
+  `featuredSpeakerIds` in both `pages/home.md` and `pages/en/home.md`. Use
+  existing speaker `entityId` values
+  for speakers with a 2025 session, keep the same IDs in the same order in both
+  locales, and do not duplicate speaker biographies or image URLs in page
+  frontmatter.
 
 ## 3. Archive sponsors and edition participation
 
