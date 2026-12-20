@@ -6,6 +6,24 @@ repository's Markdown collections are the reviewed, durable archive. Do not
 maintain a second, hand-edited copy of live sessions or speaker profiles in
 Markdown while the edition is in progress.
 
+## Start the archive task
+
+The maintainer can start an archive request by providing the official
+Sessionize event or schedule URL and confirming that the full conference
+edition has ended. Treat the URL as the starting point for a manual, reviewed
+archive task, not as permission to synchronize automatically or as proof that
+the event is over.
+
+The URL supplies agenda and speaker source material only. Sponsor participation
+and tiers, registration details, venue information, and organizer roles still
+need their own authoritative sources. Ask for missing information rather than
+guessing.
+
+The website generates the edition overview and agenda pages from structured
+edition, session, and related entity records. Do not create a separate
+hand-authored Markdown page for every talk; an individual session page would
+require a separately authorized routing and rendering change.
+
 ## 1. Confirm the edition and sources
 
 - Check the existing `editions`, `sessions`, `speakers`, `sponsors`, and

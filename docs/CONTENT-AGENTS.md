@@ -83,8 +83,12 @@ For active editions, Sessionize is the live source for agenda and speaker
 listings. Do not create duplicate local Markdown records while the edition is
 in progress. After the full edition ends, manually prepare the reviewed
 repository archive using the [post-event workflow](./CONTENT-WORKFLOW.md).
-Sessionize remains read-only; do not synchronize automatically or write to
-external systems.
+An official Sessionize event or schedule URL supplied by a maintainer can
+start that manual archive task, but does not verify the end of the edition or
+provide sponsor, registration, venue, or organizer facts. Sessionize remains
+read-only; do not synchronize automatically or write to external systems.
+Edition overview and agenda pages are generated from structured records; do
+not add one route per talk without a separate architecture task.
 
 The current `package.json` scripts include `npm run check`,
 `npm run validate:content`, `npm run test:content`, `npm run build`,

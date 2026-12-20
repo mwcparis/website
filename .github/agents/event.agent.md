@@ -21,6 +21,7 @@ Manage conference-edition information only when requested. Use this agent when a
 - `sessions` are related through each session's `eventId`; do not maintain a duplicate session list on events. Existing edition records may be real archive content; inspect and update the correct locale record rather than replacing it.
 - Event/agenda page content uses the unchanged `pages` collection. Structured sessions are separate records and Eventbrite registration data is not an agenda source.
 - Sessionize is the live source for an active edition's agenda and speaker listing. After the full edition ends, follow the [post-event content workflow](../../docs/CONTENT-WORKFLOW.md) to archive the final verified program. Do not add an unsupported agenda URL or duplicate session list to the edition record; session source links belong on session records.
+- A maintainer-provided official Sessionize URL may start the manual post-event archive task, but does not supply or verify sponsor, registration, venue, or organizer facts. The website generates edition overview and agenda pages from structured records; a separate page per talk is outside the current architecture.
 - Use the previous-edition field shape in [CONTENT-TEMPLATES.md](../../docs/CONTENT-TEMPLATES.md). A completed edition record uses `status: completed` and verified event-specific sponsor tiers and organizer roles.
 - Do not change the Astro architecture, schemas, routing, i18n, deployment, or content outside the task's requested scope.
 
