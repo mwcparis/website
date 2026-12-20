@@ -127,7 +127,7 @@ h1 em, h2 em { font-family: var(--font-display); font-weight: 400; }
 .home-showcase-heading h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
 .home-showcase-heading span { color: #586174; font-size: .8rem; }
 .home-speakers, .home-partners { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
-.home-speakers { grid-auto-columns: calc((100% - 3rem) / 4); grid-auto-flow: column; overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: 1px; scroll-snap-type: x mandatory; scrollbar-color: #b7b9c4 transparent; scrollbar-width: thin; }
+.home-speakers { grid-auto-columns: calc((100% - 3rem) / 4); grid-auto-flow: column; overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: 1px; scroll-snap-type: x mandatory; scrollbar-color: #b7b9c4 transparent; scrollbar-width: none; }
 .home-speakers--compact { grid-auto-columns: 40%; }
 .home-speaker-slide { min-width: 0; scroll-snap-align: start; }
 .home-speaker-card { display: flex; height: 100%; min-height: 15rem; flex-direction: column; align-items: flex-start; background: #fff; border: 1px solid #e3e4df; border-radius: 1.25rem; padding: 1.4rem; box-shadow: 0 .25rem .75rem rgb(25 33 51 / 6%); overflow-wrap: anywhere; }
