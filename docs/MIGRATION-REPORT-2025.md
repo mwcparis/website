@@ -19,8 +19,14 @@ and [AvePoint logo](https://assets.avepoint.com/upload/images/logos/avepoint-log
 The user confirmed sponsor permission for the event; review usage and any
 updated brand guidelines before production.
 
+For the demo, the user confirmed the organizing team agreed to the use of their
+Sessionize portraits and confirmed the organizer–speaker matches. The homepage
+reuses the portraits of Chloé Moreau, Fiona Fruhinsholz and Jeff Angama on their
+2025 speaker records. Confirm portrait permissions for production.
+
 The sections below document the original pilot and its evidence at the time;
-their statements about the absence of sponsor records predate this update.
+their statements about the absence of sponsor records and speaker photos predate
+these updates.
 
 ## Summary
 

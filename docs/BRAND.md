@@ -61,6 +61,12 @@ The homepage uses images supplied by the user from the legacy site.
 The 2018 caption comes from the photographed event screen. Their reuse rights,
 attribution and consent for identifiable people require team review before
 production; do not assume they extend to other images or Sessionize portraits.
+The [2021 plenary screenshot](https://modern-workplace.pro/wp-content/uploads/2021/11/2021-11-03-22_19_57-MWCP21-pleniere-en-francais-avec-Bernard-Ourghanlian-YouTube.png)
+was supplied as a direct legacy-site URL and is archived in the repository;
+its embedded video imagery and YouTube interface also require rights review.
+The [community photo](https://modern-workplace.pro/wp-content/uploads/2019/09/2019-09-30-11_10_45-2-THIS.-IS.-PARIS-MWCP18.png)
+in the photo-album card was supplied as a direct legacy-site URL and is also
+archived locally.
 
 ## 5. Website color palette
 
@@ -123,6 +129,9 @@ rounded corners and consistent internal padding. The shared card radius is
 12px where applicable; sponsor cards retain their existing 10px radius.
 Homepage topic cards pair their localized text with original decorative
 illustrations stored in `public/images/topics/`.
+Edition sponsor cards group partners by their edition-specific tier, with a
+clearly labeled, metal-inspired color badge, a separate logo panel and a text
+description. The tier names remain visible and are not conveyed by color alone.
 The edition index, overviews and agendas share the same gradient header,
 circular decoration and light cards; organizer and speaker cards use verified content.
 Local agenda cards and embedded Sessionize sessions use light surfaces,

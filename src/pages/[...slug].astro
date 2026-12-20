@@ -28,8 +28,8 @@ const sponsorEditions = page.data.pageSlug === 'sponsors'
   ? (await getCollection('editions', ({ data }) => data.locale === locale))
     .map(({ data }) => data)
     .filter((data) => 'entityId' in data)
-    .filter((data) => data.sponsors.length > 0)
     .sort((a, b) => b.startDate.localeCompare(a.startDate))
+    .slice(0, 1)
   : [];
 ---
 <BaseLayout title={page.data.title} description={page.data.description} locale={locale} slug={`${page.data.pageSlug}/`} availableLocales={availableLocales}>
@@ -55,7 +55,7 @@ const sponsorEditions = page.data.pageSlug === 'sponsors'
       <p class="page-description">{page.data.description}</p>
       <div class:list={['page-content', { 'contact-content': page.data.pageSlug === 'contact', 'sponsor-content': page.data.pageSlug === 'sponsors' }]}><Content /></div>
       {sponsorEditions.map((event) => (
-        <section class="sponsor-edition">
+        <section class="sponsor-edition" id={`sponsors-${event.entityId}`}>
           <h3>{event.year}</h3>
           <EditionSponsors locale={locale} relationships={event.sponsors} headingLevel={4} />
           <a href={path(`editions/${event.entityId}/#sponsors`, locale)}>{locale === 'fr' ? 'Voir cette édition' : 'View this edition'}</a>

@@ -163,7 +163,13 @@ const labels = isFrench
           )}
         </header>
 
-        {days.length > 0 ? (
+        {entityId === 'mwcp-2026' && days.length === 0 ? (
+          <p>
+            <a class="agenda-back-link" href={path('agenda/', locale)}>
+              {isFrench ? 'Voir le programme 2026 sur Sessionize' : 'View the 2026 programme on Sessionize'}
+            </a>
+          </p>
+        ) : days.length > 0 ? (
           <>
             <nav class="agenda-day-navigation" aria-label={labels.days}>
               <span class="agenda-day-navigation-label">{labels.days}</span>

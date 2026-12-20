@@ -3,6 +3,35 @@
 **Discovery date:** 2026-12-19
 **Scope:** Identify public source systems and distinguish observed ownership from assumptions. No external system was modified.
 
+## Subsequent 2026 sponsor and gallery update
+
+The user supplied a screenshot of the legacy MWCP 2026 sponsor page and
+confirmed that the roster belongs to the 2026 edition. It shows Orange Business,
+Expertime, PowerSyncPro and Uni5 Technologies as Gold; AvePoint and Luware as
+Silver; and CoreView, Abalon and Magellan as Bronze. The screenshot does not
+establish that the roster is complete; it was supplied in the conversation,
+not archived in the repository. The Eventbrite listing below is the source for
+registration and event details, not for sponsorship or the agenda.
+
+Locally archived logo sources: [Expertime](https://expertime.com/_astro/logo-expertime.Br6xe-0L_Z1zXT18.webp),
+[PowerSyncPro](https://powersyncpro.com/hs-fs/hubfs/logo.png?width=548&height=100&name=logo.png),
+[Uni5 Technologies](https://uni5-technologies.com/wp-content/uploads/2024/09/LOGO-UNI-5-VIOLET.png),
+[AvePoint](https://assets.avepoint.com/upload/images/logos/avepoint-logo.svg),
+[Luware](https://luware.com/) (inline SVG),
+[CoreView](https://cdn.prod.website-files.com/612933c2d902f2ac80205a6f/65b28b20723fca6b6bb16213_CoreView-dark-logo.svg),
+[Abalon](https://static.wixstatic.com/media/5f3bfa_cde6becbd8f34cad94e4439588eb9c70~mv2.png),
+and [Magellan](https://www.magellangroup.eu/app/themes/magellan-partners-theme/public/images/magellan_logo_blue.svg).
+The user identified [Magellan's Microsoft practice](https://www.magellangroup.eu/technology/enterprise-platforms/microsoft/)
+and provided [Orange's logo portal](https://brand.orange.com/fr/brand-basics/les-logos-dorange).
+No downloadable Orange Business logo was retrieved; its name is displayed
+instead until the team supplies the original file.
+The user previously confirmed sponsor logo reuse for the event; review
+production usage and logo variants with the team.
+
+The homepage links to the Facebook photos and YouTube channel already listed
+on the community's contact page. These are external galleries, not archived
+copies. Team review of image rights and any production reuse is still needed.
+
 ## Findings
 
 | Source / platform | Authoritative for (verified or apparent) | Evidence and authoritative URLs | Limits / status |

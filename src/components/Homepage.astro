@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import event2026 from '../assets/home/mwcp-2026.png';
 import community2018 from '../assets/home/mwcp-2018.png';
+import audience2018 from '../assets/home/mwcp-2018-audience.png';
+import plenary2021 from '../assets/home/mwcp-2021-plenary.png';
 import communityStage from '../assets/home/community-stage.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from './Container.astro';
@@ -20,6 +22,26 @@ const homeEntries = await getCollection('pages', ({ data }) => data.pageSlug ===
 if (homeEntries.length !== 1) throw new Error(`Expected one homepage content entry for ${locale}; found ${homeEntries.length}`);
 const homePage = homeEntries[0];
 const { Content } = await render(homePage);
+const speakerEditionId = 'mwcp-2025';
+const sponsorEditionId = 'mwcp-2026';
+const editionEntry = (await getCollection('editions', ({ data }) => data.locale === locale))
+  .find(({ data }) => 'entityId' in data && data.entityId === sponsorEditionId);
+const edition = editionEntry && 'entityId' in editionEntry.data ? editionEntry.data : undefined;
+const sessions = await getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === speakerEditionId);
+const speakerIds = new Set(sessions.flatMap(({ data }) => data.speakerIds));
+const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale))
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data)
+  .filter((data) => speakerIds.has(data.entityId) && data.profileImage)
+  .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+  .slice(0, 3);
+const sponsorEntries = (await getCollection('sponsors', ({ data }) => data.locale === locale))
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data);
+const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold').flatMap(({ sponsorId, tier }) => {
+  const sponsor = sponsorEntries.find((entry) => entry.entityId === sponsorId);
+  return sponsor ? [{ sponsor, tier }] : [];
+});
 ---
 <BaseLayout locale={locale}>
   <Hero locale={locale} />
@@ -62,12 +84,45 @@ const { Content } = await render(homePage);
   <section class="section compact-section speakers-section">
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.speakersEyebrow} title={t.home.speakersTitle} description={t.home.speakersDescription} /><a class="arrow-link" href={path('speakers/', locale)}>{t.home.speakersLink} <span aria-hidden="true">↗</span></a></div>
+      {speakers.length > 0 && (
+        <div class="home-showcase">
+          <div class="home-showcase-heading"><h3>{t.home.speakersShowcase}</h3><span>{t.home.speakersPhotos}</span></div>
+          <ul class="home-speakers">
+            {speakers.map((speaker) => (
+              <li class="home-speaker">
+                {speaker.profileImage && <img src={assetPath(speaker.profileImage)} alt="" width="96" height="96" loading="lazy" decoding="async" />}
+                <div><h4>{speaker.name}</h4><p>{speaker.biography}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Container>
   </section>
   <section class="section compact-section sponsor-section">
-    <Container class="sponsor-layout">
-      <SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} />
-      <div><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+    <Container>
+      <div class="section-top"><SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} /><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+      {sponsors.length > 0 && (
+        <div class="home-showcase">
+          <div class="home-showcase-heading"><h3>{t.home.sponsorsShowcase}</h3></div>
+          <ul class="home-partners">
+            {sponsors.map(({ sponsor, tier }) => (
+              <li class="home-partner">
+                <div class="home-partner-logo" aria-hidden="true">
+                  {sponsor.logo
+                    ? <img src={assetPath(sponsor.logo)} alt="" width="208" height="56" loading="lazy" decoding="async" />
+                    : <span>{sponsor.name}</span>}
+                </div>
+                <div>
+                  <h4>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl}>{sponsor.name}</a> : sponsor.name}</h4>
+                  <p>{tier}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p class="home-organizer">{t.footer.organizedBy} <a href="https://ampcommunity.org/">aMP Community</a></p>
     </Container>
   </section>
   <section class="section intro-section">
@@ -75,7 +130,7 @@ const { Content } = await render(homePage);
       <div>
         <p class="eyebrow">{t.home.historyEyebrow}</p><h2>{t.home.historyTitle}</h2>
         <figure class="home-history-photo">
-          <Image src={communityStage} alt={t.home.historyPhotoAlt} width={768} format="webp" loading="lazy" />
+          <Image src={plenary2021} alt={t.home.historyPhotoAlt} width={768} format="webp" loading="lazy" />
           <figcaption>{t.home.historyPhotoCaption}</figcaption>
         </figure>
       </div>
@@ -87,6 +142,29 @@ const { Content } = await render(homePage);
           <Image src={community2018} alt={t.home.history2018Alt} width={1100} format="webp" loading="lazy" />
           <figcaption>{t.home.history2018Caption}</figcaption>
         </figure>
+      </div>
+    </Container>
+  </section>
+  <section class="section memories-section">
+    <Container>
+      <SectionHeading eyebrow={t.home.memoriesEyebrow} title={t.home.memoriesTitle} description={t.home.memoriesDescription} />
+      <div class="memories-grid">
+        <article class="memories-card">
+          <Image src={audience2018} alt="" width={768} format="webp" loading="lazy" />
+          <div class="memories-copy">
+            <h3>{t.home.photosTitle}</h3>
+            <p>{t.home.photosDescription}</p>
+            <a class="arrow-link" href="https://www.facebook.com/modernworkplaceconferenceparis/photos">{t.home.photosLink} <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="memories-card">
+          <Image src={communityStage} alt="" width={768} format="webp" loading="lazy" />
+          <div class="memories-copy">
+            <h3>{t.home.videosTitle}</h3>
+            <p>{t.home.videosDescription}</p>
+            <a class="arrow-link" href="https://www.youtube.com/channel/UCD8a5YSZzseev69ZIh1bRGg/videos">{t.home.videosLink} <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
       </div>
     </Container>
   </section>

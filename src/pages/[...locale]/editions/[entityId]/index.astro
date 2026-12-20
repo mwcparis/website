@@ -127,7 +127,10 @@ const slug = `editions/${event.entityId}/`;
               <SessionizeEmbed locale={locale} view="speakers-2025" />
             </details>
           )}
-          {event.entityId !== 'mwcp-2025' && (speakers.length > 0 ? (
+          {event.entityId === 'mwcp-2026' && (
+            <p><a href={path('speakers/', locale)}>{isFrench ? 'Voir les intervenant·es 2026 sur Sessionize' : 'View the 2026 speakers on Sessionize'}</a></p>
+          )}
+          {event.entityId !== 'mwcp-2025' && event.entityId !== 'mwcp-2026' && (speakers.length > 0 ? (
             <details class="speaker-disclosure">
               <summary>{isFrench ? `Profils des intervenant·es (${speakers.length})` : `Speaker profiles (${speakers.length})`}</summary>
               <ul class="profile-list">
@@ -153,7 +156,7 @@ const slug = `editions/${event.entityId}/`;
         <section class="edition-section" id="sponsors" aria-labelledby="sponsors-title">
           <h2 id="sponsors-title">{isFrench ? 'Partenaires' : 'Sponsors'}</h2>
           <EditionSponsors locale={locale} relationships={event.sponsors} />
-          <a href={path('sponsors/', locale)}>{isFrench ? 'En savoir plus sur les partenaires' : 'More about sponsors'}</a>
+          <a href={path('sponsors/', locale)}>{isFrench ? 'Voir les partenaires de la dernière édition' : 'View the latest edition’s sponsors'}</a>
         </section>
       </div>
     </Container>

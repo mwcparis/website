@@ -10,7 +10,8 @@ interface Props {
 }
 
 const { locale, relationships, headingLevel = 3 } = Astro.props;
-const Heading = headingLevel === 4 ? 'h4' : 'h3';
+const TierHeading = headingLevel === 4 ? 'h4' : 'h3';
+const SponsorHeading = headingLevel === 4 ? 'h5' : 'h4';
 const isFrench = locale === 'fr';
 const entries = await getCollection('sponsors', ({ data }) => data.locale === locale);
 const sponsorsById = new Map(entries
@@ -21,23 +22,39 @@ const sponsors = relationships.flatMap(({ sponsorId, tier }) => {
   const sponsor = sponsorsById.get(sponsorId);
   return sponsor ? [{ sponsor, tier }] : [];
 });
+const tiers = [...new Set(sponsors.map(({ tier }) => tier))].map((tier) => ({
+  tier,
+  sponsors: sponsors.filter((entry) => entry.tier === tier),
+}));
 const tierLabel = (tier: string) => isFrench && tier === 'Organizing partner' ? 'Partenaire organisateur' : tier;
 ---
 
 {sponsors.length > 0 ? (
-  <ul class="sponsor-list">
-    {sponsors.map(({ sponsor, tier }) => (
-      <li class="edition-surface-card">
-        {sponsor.logo && <img class="sponsor-logo" src={assetPath(sponsor.logo)} alt="" width="208" height="56" loading="lazy" decoding="async" />}
-        <Heading>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">{sponsor.name}</a> : sponsor.name}</Heading>
-        <p class="sponsor-tier">{tierLabel(tier)}</p>
-        <p>{sponsor.description}</p>
-        {sponsor.links && sponsor.links.length > 0 && (
-          <ul>{sponsor.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
-        )}
-      </li>
+  <div class="sponsor-tiers">
+    {tiers.map(({ tier, sponsors: tierSponsors }) => (
+      <section class="sponsor-tier-group" data-tier={tier}>
+        <TierHeading class="sponsor-tier-heading">{tierLabel(tier)}</TierHeading>
+        <ul class="sponsor-list">
+          {tierSponsors.map(({ sponsor }) => (
+            <li class="edition-surface-card sponsor-detail-card">
+              <div class="sponsor-logo-panel" aria-hidden="true">
+                {sponsor.logo
+                  ? <img class="sponsor-logo" src={assetPath(sponsor.logo)} alt="" width="208" height="56" loading="lazy" decoding="async" />
+                  : <span class="sponsor-logo-name">{sponsor.name}</span>}
+              </div>
+              <div class="sponsor-detail-copy">
+                <SponsorHeading>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">{sponsor.name}</a> : sponsor.name}</SponsorHeading>
+                <p>{sponsor.description}</p>
+                {sponsor.links && sponsor.links.length > 0 && (
+                  <ul>{sponsor.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     ))}
-  </ul>
+  </div>
 ) : (
   <p>{relationships.length === 0
     ? (isFrench ? 'Aucun partenaire vérifié n’est renseigné pour cette édition.' : 'No verified sponsors are listed for this edition.')
@@ -46,10 +63,21 @@ const tierLabel = (tier: string) => isFrench && tier === 'Organizing partner' ? 
 {sponsors.length > 0 && sponsors.length < relationships.length && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
 
 <style>
-  .sponsor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-  .sponsor-logo { width: 100%; max-width: 13rem; height: 3.5rem; margin-bottom: 1rem; object-fit: contain; object-position: left center; }
-  .sponsor-list h3, .sponsor-list h4 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
-  .sponsor-list p { color: var(--color-muted); line-height: 1.65; }
-  .sponsor-list .sponsor-tier { color: var(--color-accent-text); font-weight: 650; }
+  .sponsor-tiers { display: grid; gap: 2rem; }
+  .sponsor-tier-group { --tier-ink: #4a3e77; --tier-label: #e9e5f4; --tier-surface: #efedf8; }
+  .sponsor-tier-group[data-tier="Gold"] { --tier-ink: #664700; --tier-label: #ffedb9; --tier-surface: #fff6db; }
+  .sponsor-tier-group[data-tier="Platinum"] { --tier-ink: #3e4c70; --tier-label: #e3e9f4; --tier-surface: #edf2fb; }
+  .sponsor-tier-group[data-tier="Silver"] { --tier-ink: #414e60; --tier-label: #e3e8ed; --tier-surface: #f0f3f6; }
+  .sponsor-tier-group[data-tier="Bronze"] { --tier-ink: #743d1e; --tier-label: #fbe1ce; --tier-surface: #fff2e8; }
+  .sponsor-tier-heading { display: inline-flex; margin: 0 0 1rem; padding: .4rem .85rem; border: 1px solid rgb(25 33 51 / 12%); border-radius: 999px; background: linear-gradient(115deg, var(--tier-label), #fff 54%, var(--tier-label)); box-shadow: inset 0 1px #fff, 0 2px 6px rgb(25 33 51 / 6%); color: var(--tier-ink); font-size: .95rem; font-weight: 750; line-height: 1.4; }
+  .sponsor-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .sponsor-detail-card { height: 100%; overflow: hidden; padding: 0; }
+  .sponsor-logo-panel { display: grid; place-items: center; min-height: 8rem; padding: 1.25rem; background: linear-gradient(135deg, #fff, var(--tier-surface)); }
+  .sponsor-logo { width: 100%; max-width: 13rem; height: 3.5rem; object-fit: contain; }
+  .sponsor-logo-name { color: var(--color-ink); font-size: 1.15rem; font-weight: 700; text-align: center; }
+  .sponsor-detail-copy { padding: 1.4rem; }
+  .sponsor-detail-copy h4, .sponsor-detail-copy h5 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  .sponsor-detail-copy p { margin: .75rem 0 0; color: var(--color-muted); line-height: 1.65; }
   .sponsor-list a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  @media (max-width: 42rem) { .sponsor-list { grid-template-columns: 1fr; } }
 </style>

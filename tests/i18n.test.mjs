@@ -77,10 +77,59 @@ test('homepage topic cards show local decorative illustrations in both languages
   }
 });
 
+test('homepage showcases 2025 speakers and 2026 Gold partners separately from the organizer', async () => {
+  for (const [prefix, speakersLabel, partnersLabel] of [
+    ['', 'Quelques intervenant·es de l’édition 2025', 'Partenaires Gold de l’édition 2026'],
+    ['en/', 'A few speakers from the 2025 edition', 'Gold partners of the 2026 edition'],
+  ]) {
+    const html = await readPage(prefix);
+    const speakers = html.match(/<section class="section compact-section speakers-section">[\s\S]*?<\/section>/)?.[0];
+    const partners = html.match(/<section class="section compact-section sponsor-section">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(speakers?.includes(speakersLabel));
+    assert.ok(partners?.includes(partnersLabel));
+    assert.ok(speakers.includes(`href="/website/${prefix}speakers/"`));
+    assert.ok(partners.includes(`href="/website/${prefix}sponsors/"`));
+    const speakerCards = [...speakers.matchAll(/<li class="home-speaker">[\s\S]*?<\/li>/g)].map(([card]) => card);
+    assert.equal(speakerCards.length, 3);
+    for (const [index, name] of ['Chloé Moreau', 'Fiona Fruhinsholz', 'Jeff Angama'].entries()) {
+      assert.ok(speakerCards[index].includes(name));
+      assert.match(speakerCards[index], /<img src="https:\/\/cdn\.sessionize\.com\/image\/[^"]+" alt=""/);
+    }
+    const list = partners.match(/<ul class="home-partners">[\s\S]*?<\/ul>/)?.[0];
+    assert.ok(list);
+    for (const name of ['Orange Business', 'Expertime', 'PowerSyncPro', 'Uni5 Technologies']) {
+      assert.ok(list.includes(name));
+    }
+    assert.equal((list.match(/class="home-partner"/g) ?? []).length, 4);
+    assert.ok(!list.includes('Epitech') && !list.includes('AvePoint'));
+    assert.ok(!list.includes('aMP Community'));
+    assert.match(partners, /class="home-organizer"[^>]*>[\s\S]*?href="https:\/\/ampcommunity\.org\/"[^>]*>aMP Community/);
+  }
+});
+
+test('homepages link to photo and video galleries without embedding third-party media', async () => {
+  for (const [prefix, photoLabel, videoLabel] of [
+    ['', 'Voir les photos sur Facebook', 'Voir les vidéos sur YouTube'],
+    ['en/', 'View photos on Facebook', 'View videos on YouTube'],
+  ]) {
+    const html = await readPage(prefix);
+    const section = html.match(/<section class="section memories-section">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section?.includes(photoLabel) && section.includes(videoLabel));
+    assert.ok(section.includes('href="https://www.facebook.com/modernworkplaceconferenceparis/photos"'));
+    assert.ok(section.includes('href="https://www.youtube.com/channel/UCD8a5YSZzseev69ZIh1bRGg/videos"'));
+    const cards = [...section.matchAll(/<article class="memories-card">[\s\S]*?<\/article>/g)].map(([card]) => card);
+    assert.equal(cards.length, 2);
+    assert.ok(cards[0].includes('mwcp-2018-audience'));
+    assert.ok(cards[1].includes('community-stage'));
+    assert.equal((section.match(/<img\b[^>]*\balt(?:=""|(?=\s|>))/g) ?? []).length, 2);
+    assert.ok(!section.includes('<iframe') && !section.includes('<script'));
+  }
+});
+
 test('homepages show the provided historical images and localized 2026 information', async () => {
-  for (const [prefix, description, photoAlt, agenda, speakers] of [
-    ['', '23 et 24 juin 2026', 'La communauté réunie à MWCP 2018', 'Voir l’agenda 2026', 'Voir les intervenant·es 2026'],
-    ['en/', '23 and 24 June 2026', 'The community together at MWCP 2018', 'View the 2026 agenda', 'View the 2026 speakers'],
+  for (const [prefix, description, photoAlt, plenaryCaption, agenda, speakers] of [
+    ['', '23 et 24 juin 2026', 'La communauté réunie à MWCP 2018', 'Plénière MWCP 2021 · capture d’écran YouTube', 'Voir l’agenda 2026', 'Voir les intervenant·es 2026'],
+    ['en/', '23 and 24 June 2026', 'The community together at MWCP 2018', 'MWCP 2021 plenary · YouTube screenshot', 'View the 2026 agenda', 'View the 2026 speakers'],
   ]) {
     const html = await readPage(prefix);
     assert.ok(html.includes('id="edition-2026"'));
@@ -91,12 +140,18 @@ test('homepages show the provided historical images and localized 2026 informati
     assert.ok(html.indexOf('mwcp-2018') > html.indexOf('id="community"'));
     assert.ok(html.includes(description));
     assert.ok(html.includes(photoAlt));
+    const historyPhotos = [...html.matchAll(/<figure class="home-history-photo">[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
+    assert.equal(historyPhotos.length, 2);
+    assert.ok(historyPhotos[0].includes('mwcp-2021-plenary') && historyPhotos[0].includes(plenaryCaption));
+    assert.ok(historyPhotos[1].includes('mwcp-2018'));
+    const memories = html.match(/<section class="section memories-section">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(memories?.includes('community-stage'));
     assert.ok(html.includes(agenda));
     assert.ok(html.includes(speakers));
     assert.ok(html.includes(`href="/website/${prefix}agenda/"`));
     assert.ok(html.includes(`href="/website/${prefix}speakers/"`));
     const images = [...html.matchAll(/<img\b[^>]*src="(\/website\/_astro\/[^"]+\.webp)"[^>]*>/g)];
-    assert.equal(images.length, 3);
+    assert.equal(images.length, 5);
     for (const [, src] of images) {
       await readFile(new URL(`../dist/${src.slice('/website/'.length)}`, import.meta.url));
     }
@@ -210,8 +265,8 @@ test('contact pages retain their email and community links in both languages', a
 
 test('association is identified separately from edition sponsors', async () => {
   for (const [prefix, footerLabel, intro] of [
-    ['', 'Organisé par', 'Retrouvez les partenaires présentés pour les éditions précédentes.'],
-    ['en/', 'Organized by', 'Explore the partners featured for previous editions.'],
+    ['', 'Organisé par', 'Retrouvez les partenaires présentés pour la dernière édition documentée.'],
+    ['en/', 'Organized by', 'Explore the partners featured for the latest documented edition.'],
   ]) {
     const page = await readPage(`${prefix}sponsors/`);
     const footer = page.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
@@ -234,28 +289,69 @@ test('conduct pages identify the provided policy as specific to 2024', async () 
   assert.ok(english.includes('href="mailto:mwcparis@outlook.com"'));
 });
 
-test('2025 sponsor relationships appear on sponsor and edition pages in both languages', async () => {
+test('2025 sponsor cards remain grouped by edition tier on the archive page in both languages', async () => {
   for (const [prefix, organizerTier] of [['', 'Partenaire organisateur'], ['en/', 'Organizing partner']]) {
-    for (const route of ['sponsors/', 'editions/mwcp-2025/']) {
-      const html = await readPage(`${prefix}${route}`);
-      const list = html.match(/<ul class="sponsor-list"[^>]*>[\s\S]*?<\/ul>/)?.[0];
-      assert.ok(list, `${prefix}${route}`);
-      const cards = [...list.matchAll(/<li class="edition-surface-card"[^>]*>[\s\S]*?<\/li>/g)].map(([card]) => card);
-      assert.equal(cards.length, 3);
-      assert.ok(cards.find((card) => card.includes('Epitech'))?.includes(organizerTier));
-      for (const name of ['Martello', 'AvePoint']) {
-        assert.ok(cards.find((card) => card.includes(name))?.includes('Platinum'), name);
-      }
-      for (const id of ['epitech', 'martello', 'avepoint']) {
-        const source = await readFile(new URL(`../src/content/sponsors/${prefix}${id}.md`, import.meta.url), 'utf8');
-        const sponsor = parse(source.split('---')[1]);
-        const card = cards.find((item) => item.includes(sponsor.name));
-        assert.ok(card?.includes(`src="/website${sponsor.logo}"`));
+    const html = await readPage(`${prefix}editions/mwcp-2025/`);
+    const start = html.indexOf('id="sponsors"');
+    assert.ok(start >= 0);
+    const groups = [...html.slice(start).matchAll(/<section class="sponsor-tier-group"[^>]*>[\s\S]*?<\/section>/g)].map(([group]) => group);
+    assert.equal(groups.length, 2);
+    assert.ok(groups[0].includes('data-tier="Organizing partner"'));
+    assert.ok(groups[1].includes('data-tier="Platinum"'));
+    assert.match(groups[0], new RegExp(`<h3 class="sponsor-tier-heading"[^>]*>${organizerTier}</h3>`));
+    assert.match(groups[1], /<h3 class="sponsor-tier-heading"[^>]*>Platinum<\/h3>/);
+    assert.ok(groups[0].includes('Epitech'));
+    assert.ok(!groups[0].includes('Martello') && !groups[0].includes('AvePoint'));
+    assert.ok(groups[1].includes('Martello') && groups[1].includes('AvePoint'));
+    const cards = groups.flatMap((group) => [...group.matchAll(/<li class="edition-surface-card sponsor-detail-card"[^>]*>[\s\S]*?<\/li>/g)].map(([card]) => card));
+    assert.equal(cards.length, 3);
+    for (const id of ['epitech', 'martello', 'avepoint']) {
+      const source = await readFile(new URL(`../src/content/sponsors/${prefix}${id}.md`, import.meta.url), 'utf8');
+      const sponsor = parse(source.split('---')[1]);
+      const card = cards.find((item) => item.includes(sponsor.name));
+      assert.ok(card?.includes(`src="/website${sponsor.logo}"`));
+      assert.match(card, /<img\b[^>]*alt=""/);
+      await readFile(new URL(`../dist/${sponsor.logo.slice(1)}`, import.meta.url));
+    }
+    const index = await readPage(`${prefix}sponsors/`);
+    assert.ok(index.includes(`href="/website/${prefix}editions/mwcp-2026/#sponsors`));
+    assert.ok(!index.includes('id="sponsors-mwcp-2025"'));
+  }
+});
+
+test('2026 sponsor tiers and Sessionize links appear on localized edition pages', async () => {
+  for (const prefix of ['', 'en/']) {
+    const page = await readPage(`${prefix}sponsors/`);
+    const start = page.indexOf('id="sponsors-mwcp-2026"');
+    assert.ok(start >= 0);
+    assert.ok(!page.includes('id="sponsors-mwcp-2025"'));
+    const section = page.slice(start);
+    const groups = [...section.matchAll(/<section class="sponsor-tier-group"[^>]*>[\s\S]*?<\/section>/g)].map(([group]) => group);
+    assert.equal(groups.length, 3);
+    for (const [index, tier, names] of [
+      [0, 'Gold', ['Orange Business', 'Expertime', 'PowerSyncPro', 'Uni5 Technologies']],
+      [1, 'Silver', ['AvePoint', 'Luware']],
+      [2, 'Bronze', ['CoreView', 'Abalon', 'Magellan']],
+    ]) {
+      assert.match(groups[index], new RegExp(`<h4 class="sponsor-tier-heading"[^>]*>${tier}</h4>`));
+      assert.ok(groups[index].includes(`data-tier="${tier}"`));
+      for (const name of names) assert.ok(groups[index].includes(name), `${tier}: ${name}`);
+    }
+    const cards = groups.flatMap((group) => [...group.matchAll(/<li class="edition-surface-card sponsor-detail-card"[^>]*>[\s\S]*?<\/li>/g)].map(([card]) => card));
+    for (const id of ['orange-business', 'expertime', 'powersyncpro', 'uni5-technologies', 'avepoint', 'luware', 'coreview', 'abalon', 'magellan']) {
+      const source = await readFile(new URL(`../src/content/sponsors/${prefix}${id}.md`, import.meta.url), 'utf8');
+      const sponsor = parse(source.split('---')[1]);
+      const card = cards.find((item) => item.includes(sponsor.name));
+      assert.ok(card, sponsor.name);
+      if (sponsor.logo) {
+        assert.ok(card.includes(`src="/website${sponsor.logo}"`));
         assert.match(card, /<img\b[^>]*alt=""/);
         await readFile(new URL(`../dist/${sponsor.logo.slice(1)}`, import.meta.url));
       }
     }
-    const index = await readPage(`${prefix}sponsors/`);
-    assert.ok(index.includes(`href="/website/${prefix}editions/mwcp-2025/#sponsors"`));
+    const edition = await readPage(`${prefix}editions/mwcp-2026/`);
+    assert.ok(edition.includes(`href="/website/${prefix}speakers/"`));
+    const agenda = await readPage(`${prefix}editions/mwcp-2026/agenda/`);
+    assert.ok(agenda.includes(`href="/website/${prefix}agenda/"`));
   }
 });

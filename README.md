@@ -98,8 +98,23 @@ l'équipe reverra les autorisations avant publication.
 Les partenaires sont définis dans `src/content/sponsors/` et associés à chaque
 édition dans `src/content/editions/` avec leur niveau de partenariat. Répéter
 les mêmes identifiants et niveaux dans les versions `en/` ; les cartes des
-partenaires sont générées depuis ces données sur les deux pages. Le champ
+partenaires sont générées depuis ces données sur la page de chaque édition.
+La page principale des partenaires présente uniquement l'édition la plus
+récente, même si sa liste de partenaires est vide. Le champ
 `logo` pointe vers un fichier local dans `public/images/sponsors/`.
+
+L'accueil présente les partenaires Gold de 2026 à partir de ces mêmes données et
+jusqu'à trois intervenant·es associé·es à une session 2025, par ordre
+alphabétique parmi les profils disposant d'un `profileImage` dans
+`src/content/speakers/`. Renseigner la même image dans la version `en/`, après
+vérification de l'identité et des autorisations. Les portraits distants restent
+dépendants de Sessionize.
+
+La section souvenirs de l'accueil réutilise les photos locales et propose des
+liens vers les photos Facebook et les vidéos YouTube de la communauté. Ces
+galeries restent hébergées par ces services ; leur contenu n'est pas archivé
+dans ce dépôt. Aucun lecteur tiers n'est chargé tant que le visiteur ne suit
+pas un lien.
 
 ## Localization
 
