@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d7f0f2"/><stop offset="1" stop-color="#e4def8"/></linearGradient>
+    <linearGradient id="shield" x2="1" y2="1"><stop stop-color="#a8e1e9"/><stop offset=".5" stop-color="#709bd5"/><stop offset="1" stop-color="#5a65b5"/></linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h480v270H0z"/>
+  <circle cx="387" cy="38" r="110" fill="#fff" opacity=".33"/>
+  <path d="M-20 208c91-86 159-56 242-10S385 265 504 158" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="40"/>
+  <path d="M-20 208c91-86 159-56 242-10S385 265 504 158" fill="none" stroke="#91cadc" stroke-opacity=".7" stroke-width="10"/>
+  <ellipse cx="240" cy="224" rx="94" ry="16" fill="#596aa4" opacity=".25" filter="url(#shadow)"/>
+  <path d="M240 30c33 22 63 27 91 30v67c0 52-36 78-91 104-55-26-91-52-91-104V60c28-3 58-8 91-30Z" fill="#fff" opacity=".58"/>
+  <path d="M240 44c28 18 53 24 77 27v55c0 44-29 67-77 90-48-23-77-46-77-90V71c24-3 49-9 77-27Z" fill="url(#shield)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+  <path d="M240 45v170c-48-23-77-46-77-89V71c24-3 49-9 77-26Z" fill="#fff" opacity=".2"/>
+  <rect x="214" y="112" width="52" height="42" rx="9" fill="#fff" opacity=".88"/>
+  <path d="M224 113v-10a16 16 0 0 1 32 0v10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="240" cy="131" r="4" fill="#7084bd"/>
+  <circle cx="106" cy="73" r="14" fill="#a5dcd9"/>
+  <circle cx="379" cy="175" r="20" fill="#b3a5db" opacity=".8"/>
+</svg>

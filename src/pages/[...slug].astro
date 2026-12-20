@@ -2,13 +2,16 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/Container.astro';
+import EditionArchive from '../components/EditionArchive.astro';
+import EditionSponsors from '../components/EditionSponsors.astro';
+import SessionizeEmbed from '../components/SessionizeEmbed.astro';
 import { path } from '../lib/site';
 import { defaultLocale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
-  return pages.map((page) => {
+  return pages.filter((page) => page.data.pageSlug !== 'home').map((page) => {
     const locale = page.data.locale;
     const slug = locale === defaultLocale ? page.data.pageSlug : `${locale}/${page.data.pageSlug}`;
     const availableLocales = pages
@@ -21,15 +24,56 @@ export async function getStaticPaths() {
 const { page, locale, availableLocales } = Astro.props;
 const { Content } = await render(page);
 const t = getTranslations(locale);
+const sponsorEditions = page.data.pageSlug === 'sponsors'
+  ? (await getCollection('editions', ({ data }) => data.locale === locale))
+    .map(({ data }) => data)
+    .filter((data) => 'entityId' in data)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))
+    .slice(0, 1)
+  : [];
 ---
 <BaseLayout title={page.data.title} description={page.data.description} locale={locale} slug={`${page.data.pageSlug}/`} availableLocales={availableLocales}>
+  {page.data.pageSlug === 'previous-editions' ? (
+    <section class="edition-surface">
+      <Container class="edition-shell">
+        <a class="edition-back-link" href={path('', locale)}>← {t.page.backToHome}</a>
+        <header class="edition-hero">
+          <p class="edition-eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
+          <h1 class="edition-page-title">{page.data.title}</h1>
+          <p class="edition-description">{page.data.description}</p>
+          <div class="edition-intro"><Content /></div>
+        </header>
+        <EditionArchive locale={locale} />
+      </Container>
+    </section>
+  ) : (
   <section class="page-section">
     <Container>
       <a class="back-link" href={path('', locale)}>← {t.page.backToHome}</a>
       <p class="eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
       <h1>{page.data.title}</h1>
       <p class="page-description">{page.data.description}</p>
-      <div class="page-content"><Content /></div>
+      <div class:list={['page-content', { 'contact-content': page.data.pageSlug === 'contact', 'sponsor-content': page.data.pageSlug === 'sponsors' }]}><Content /></div>
+      {sponsorEditions.map((event) => (
+        <section class="sponsor-edition" id={`sponsors-${event.entityId}`}>
+          <h3>{event.year}</h3>
+          <EditionSponsors locale={locale} relationships={event.sponsors} headingLevel={4} />
+          <a href={path(`editions/${event.entityId}/#sponsors`, locale)}>{locale === 'fr' ? 'Voir cette édition' : 'View this edition'}</a>
+        </section>
+      ))}
+      {page.data.pageSlug === 'agenda' && <SessionizeEmbed locale={locale} view="agenda" />}
+      {page.data.pageSlug === 'speakers' && <SessionizeEmbed locale={locale} view="speakers" />}
     </Container>
   </section>
+  )}
 </BaseLayout>
+
+<style>
+  .edition-intro { max-width: 48rem; margin-top: 1rem; line-height: 1.65; }
+  .edition-intro :global(p:last-child) { margin-bottom: 0; }
+  .edition-intro :global(a) { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .sponsor-edition { margin-top: 3rem; }
+  .sponsor-edition h3 { margin: 0 0 1.25rem; font-size: 1.75rem; }
+  .sponsor-edition > a { display: inline-block; margin-top: 1.25rem; color: #243f9c; text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 42rem) { .edition-hero { margin-top: 1.25rem; } }
+</style>

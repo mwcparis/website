@@ -2,7 +2,9 @@
 locale: fr
 pageSlug: agenda
 title: Agenda
-description: Des idées et des échanges autour du monde du travail.
+description: Retrouvez les programmes des éditions 2026 et 2025 du MWCP.
 ---
 
-Cette page est provisoire. Le programme n’a pas encore été annoncé.
+Consultez le [programme 2026 sur Sessionize](https://mwcp-2026.sessionize.com/schedule/day/20260623).
+
+Consultez le [programme de l’édition 2025](../editions/mwcp-2025/agenda/) ou découvrez [toutes les éditions](../previous-editions/).

@@ -2,7 +2,13 @@
 locale: fr
 pageSlug: sponsors
 title: Partenaires
-description: Soutenir une communauté qui partage et apprend ensemble.
+description: Découvrez les partenaires de la dernière édition documentée du MWCP.
 ---
 
-Cette page est provisoire. Les partenaires n’ont pas encore été annoncé·es.
+## L’association derrière MWCP
+
+MWCP est organisé par [aMP Community](https://ampcommunity.org/).
+
+## Partenaires de la dernière édition
+
+Retrouvez les partenaires présentés pour la dernière édition documentée.

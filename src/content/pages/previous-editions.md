@@ -2,7 +2,7 @@
 locale: fr
 pageSlug: previous-editions
 title: Éditions précédentes
-description: Retour sur le parcours de la communauté.
+description: Découvrez les éditions archivées du Modern Workplace Conference Paris.
 ---
 
-Cette page est provisoire. Les informations sur les éditions précédentes seront ajoutées ultérieurement.
+Retrouvez les éditions documentées et accédez à leurs informations archivées.

@@ -34,7 +34,7 @@ programs are confirmed.
 | Type | Inter when installed, then system sans; Georgia italic for expressive emphasis | Put the full conference name in the hero; retain the existing type pairing |
 | Layout | Centered container, generous section spacing, responsive grids | Keep the layouts and name recurring spacing and radius values |
 | Components | Native navigation, pill buttons, rounded topic, speaker and sponsor cards | Reuse a single logo/name lockup in header and footer |
-| Decoration | Starbursts, orbit lines, grid, circle and floating tags | Retain these motifs and bring Paris into the hero without inventing a landmark or logo |
+| Decoration | Starbursts, circular details and restrained color | Keep decoration subordinate to community photography and conference information |
 | Inconsistencies | Footer lacked the logo; hero prioritized a slogan over the event name; some values were repeated; focus blue was not suitable on dark surfaces | Align the lockups, foreground the name, centralize common values and use a light focus outline on dark panels |
 
 Reference sites informed the general emphasis on community, clear event
@@ -45,7 +45,7 @@ or sources of MWCP branding.
 
 Use the existing [MWCP organization avatar](https://github.com/mwcparis.png)
 without redrawing, recoloring, cropping or distorting it. The shared website
-lockup displays it at 48 × 48 CSS pixels beside the conference name and links
+lockup displays it at 48 × 48 CSS pixels (32 × 32 on narrow screens) beside the conference name and links
 home. Give it breathing room; do not overlay text or decoration. Use the same
 lockup in the header and footer, including on mobile.
 
@@ -56,6 +56,17 @@ used on its own, provide a meaningful alternative such as “Modern Workplace
 Conference Paris logo.” The image is served by GitHub and may be unavailable
 when that service or external images are blocked. Do not use the Microsoft
 corporate logo as the MWCP logo.
+
+The homepage uses images supplied by the user from the legacy site.
+The 2018 caption comes from the photographed event screen. Their reuse rights,
+attribution and consent for identifiable people require team review before
+production; do not assume they extend to other images or Sessionize portraits.
+The [2021 plenary screenshot](https://modern-workplace.pro/wp-content/uploads/2021/11/2021-11-03-22_19_57-MWCP21-pleniere-en-francais-avec-Bernard-Ourghanlian-YouTube.png)
+was supplied as a direct legacy-site URL and is archived in the repository;
+its embedded video imagery and YouTube interface also require rights review.
+The [community photo](https://modern-workplace.pro/wp-content/uploads/2019/09/2019-09-30-11_10_45-2-THIS.-IS.-PARIS-MWCP18.png)
+in the photo-album card was supplied as a direct legacy-site URL and is also
+archived locally.
 
 ## 5. Website color palette
 
@@ -95,8 +106,9 @@ Heading sizes use `clamp()` and must wrap without horizontal scrolling.
 Use the existing centered container (up to 1280px, with Tailwind's responsive
 maximum widths and at least 24px side gutters; 16px at 700px and below).
 Standard sections have 7rem vertical spacing, reduced to 4.5rem on small
-screens. Grid gaps and content spacing should preserve the
-existing generous rhythm. Topic cards become two columns at 1050px and one at
+screens. Short speaker and sponsor introductions use more compact spacing.
+Grid gaps and content spacing should preserve the existing generous rhythm.
+Topic cards become two columns at 1200px and one at
 420px; other grids collapse as space requires. Do not force desktop line
 breaks that prevent natural wrapping on a narrow screen.
 
@@ -106,13 +118,26 @@ Use the existing dark pill button for primary actions and light pill button
 on dark panels. Both have a 52px minimum height. Use underlined text links for
 secondary actions, clear descriptive labels and a visible focus outline.
 Navigation uses semantic links and a native disclosure on mobile. Do not use
-color alone to convey an action or state. Honor reduced-motion preferences.
+color alone to convey an action or state. The current navigation item or
+edition section is underlined, and buttons provide immediate press feedback.
+Honor reduced-motion preferences.
 
 ## 9. Cards and content components
 
 Topic, speaker and sponsor cards use restrained borders, light surfaces,
 rounded corners and consistent internal padding. The shared card radius is
 12px where applicable; sponsor cards retain their existing 10px radius.
+Homepage topic cards pair their localized text with original decorative
+illustrations stored in `public/images/topics/`.
+Edition sponsor cards group partners by their edition-specific tier, with a
+clearly labeled, metal-inspired color badge, a separate logo panel and a text
+description. The tier names remain visible and are not conveyed by color alone.
+The edition index, overviews and agendas share the same gradient header,
+circular decoration and light cards; organizer and speaker cards use verified content.
+Local agenda cards and embedded Sessionize sessions use light surfaces,
+purple accents and readable metadata; the Sessionize schedule remains interactive.
+Full Sessionize speaker profiles use the same light cards and purple accents,
+while keeping portraits, biographies, social links and session links visible.
 Use semantic headings and keep labels and descriptions concise. Placeholder
 cards must stay clearly labeled until actual information is available.
 

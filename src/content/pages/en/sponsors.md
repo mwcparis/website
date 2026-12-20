@@ -2,7 +2,13 @@
 locale: en
 pageSlug: sponsors
 title: Sponsors
-description: Supporting a community that shares and learns together.
+description: Discover the partners of the latest documented MWCP edition.
 ---
 
-This page is a placeholder. Sponsors have not yet been announced.
+## The association behind MWCP
+
+MWCP is organized by [aMP Community](https://ampcommunity.org/).
+
+## Partners of the latest edition
+
+Explore the partners featured for the latest documented edition.

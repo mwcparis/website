@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import EditionAgenda from '../../../../components/EditionAgenda.astro';
+import { getEditionAgendaPaths } from '../../../../lib/edition-agenda';
+
+export async function getStaticPaths() {
+  return getEditionAgendaPaths(await getCollection('editions'), 'en');
+}
+
+const { entityId } = Astro.params;
+---
+
+<EditionAgenda entityId={entityId!} locale="en" />

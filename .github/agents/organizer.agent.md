@@ -15,9 +15,9 @@ Manage organizing-committee, staff, and community-contributor information only w
 
 ## Existing architecture and boundaries
 
-- There is currently no organizer, staff, committee, or contributor collection in [`src/content.config.ts`](../../src/content.config.ts). The `pages` collection supports only editorial page frontmatter (`locale`, `pageSlug`, `title`, and `description`); it is not a structured person or role model.
-- Do not add organizer records to an unrelated collection, invent a schema, or encode person relationships in undocumented frontmatter. If requested information has no supported representation, report that constraint and request a separately authorized architecture change.
-- Do not create a people directory, role taxonomy, or relationship convention as a workaround.
+- The `organizers` collection is defined in [`src/content.config.ts`](../../src/content.config.ts); field and localization rules are documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md). The `pages` collection remains editorial content only.
+- An organizer has one stable `entityId`, `displayName`, localized biography, and optional profile image and public links. Event participation and role are recorded on each event's `organizers` list as `{ organizerId, role }`.
+- Do not create a separate record per edition or put edition-specific roles on the reusable organizer identity. Use only verified names, roles, responsibilities, and participation.
 
 ## Required workflow
 

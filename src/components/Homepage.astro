@@ -1,26 +1,75 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import event2026 from '../assets/home/mwcp-2026.png';
+import community2018 from '../assets/home/mwcp-2018.png';
+import audience2018 from '../assets/home/mwcp-2018-audience.png';
+import plenary2021 from '../assets/home/mwcp-2021-plenary.png';
+import communityStage from '../assets/home/community-stage.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from './Container.astro';
 import Hero from './Hero.astro';
 import SectionHeading from './SectionHeading.astro';
-import SpeakerCard from './SpeakerCard.astro';
-import SponsorCard from './SponsorCard.astro';
 import CallToAction from './CallToAction.astro';
-import { path } from '../lib/site';
+import { assetPath, path } from '../lib/site';
 import { defaultLocale, type Locale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 
 interface Props { locale?: Locale }
 const { locale = defaultLocale } = Astro.props;
 const t = getTranslations(locale);
-const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale))
-  .sort((a, b) => a.id.localeCompare(b.id));
-const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === locale))
-  .sort((a, b) => a.id.localeCompare(b.id));
+const homeEntries = await getCollection('pages', ({ data }) => data.pageSlug === 'home' && data.locale === locale);
+if (homeEntries.length !== 1) throw new Error(`Expected one homepage content entry for ${locale}; found ${homeEntries.length}`);
+const homePage = homeEntries[0];
+const { Content } = await render(homePage);
+const featuredSpeakerIds = homePage.data.featuredSpeakerIds;
+if (!featuredSpeakerIds) throw new Error(`Homepage content for ${locale} must define featuredSpeakerIds`);
+const speakerEditionId = 'mwcp-2025';
+const sponsorEditionId = 'mwcp-2026';
+const editionEntry = (await getCollection('editions', ({ data }) => data.locale === locale))
+  .find(({ data }) => 'entityId' in data && data.entityId === sponsorEditionId);
+const edition = editionEntry && 'entityId' in editionEntry.data ? editionEntry.data : undefined;
+const sessions = await getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === speakerEditionId);
+const speakerIds = new Set(sessions.flatMap(({ data }) => data.speakerIds));
+const speakerEntries = (await getCollection('speakers', ({ data }) => data.locale === locale))
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data);
+const speakersById = new Map(speakerEntries.map((speaker) => [speaker.entityId, speaker]));
+const speakers = featuredSpeakerIds.map((speakerId) => {
+  const speaker = speakersById.get(speakerId);
+  if (!speaker) throw new Error(`Homepage for ${locale} references missing speaker "${speakerId}"`);
+  if (!speakerIds.has(speakerId)) {
+    throw new Error(`Homepage for ${locale} references speaker "${speakerId}" without a ${speakerEditionId} session`);
+  }
+  return speaker;
+});
+const sponsorEntries = (await getCollection('sponsors', ({ data }) => data.locale === locale))
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data);
+const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold').flatMap(({ sponsorId, tier }) => {
+  const sponsor = sponsorEntries.find((entry) => entry.entityId === sponsorId);
+  return sponsor ? [{ sponsor, tier }] : [];
+});
 ---
 <BaseLayout locale={locale}>
   <Hero locale={locale} />
+  <section class="section home-edition-section" id="edition-2026">
+    <Container>
+      <article class="home-edition-card">
+        <Image src={event2026} alt={t.home.eventImageAlt} width={768} format="webp" loading="lazy" />
+        <div class="home-edition-copy">
+          <p class="eyebrow">{t.home.eventEyebrow}</p>
+          <h2>{homePage.data.title}</h2>
+          <p class="home-edition-details">{homePage.data.description}</p>
+          <div class="home-edition-content"><Content /></div>
+          <div class="home-edition-links">
+            <a class="arrow-link" href={path('agenda/', locale)}>{t.home.eventAgenda} <span aria-hidden="true">↗</span></a>
+            <a class="arrow-link" href={path('speakers/', locale)}>{t.home.eventSpeakers} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+    </Container>
+  </section>
   <section class="section intro-section" id="community">
     <Container class="intro-grid">
       <div><p class="eyebrow">{t.home.introEyebrow} <span aria-hidden="true">✳</span></p><h2>{t.home.introTitle}<br /><em>{t.home.introTitleEmphasis}</em></h2></div>
@@ -30,22 +79,146 @@ const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === 
   <section class="section topics-section">
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.topicsEyebrow} title={t.home.topicsTitle} description={t.home.topicsDescription} /><span class="section-mark" aria-hidden="true">✳</span></div>
-      <div class="topic-grid">{t.home.topics.map((topic) => <article class="topic-card"><div class="topic-top"><span>{topic.number} / {t.home.topicLabel}</span><span class="topic-icon" aria-hidden="true">{topic.icon}</span></div><h3>{topic.title}</h3><p>{topic.text}</p></article>)}</div>
-      <p class="placeholder-note">{t.home.topicsPlaceholder}</p>
+      <div class="topic-grid">
+        {t.home.topics.map((topic) => (
+          <article class="topic-card">
+            <img class="topic-image" src={assetPath(`/images/topics/${topic.artwork}.svg`)} alt="" width="480" height="270" loading="lazy" />
+            <div class="topic-copy"><h3>{topic.title}</h3><p>{topic.text}</p></div>
+          </article>
+        ))}
+      </div>
     </Container>
   </section>
-  <section class="section speakers-section">
+  <section class="section compact-section speakers-section">
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.speakersEyebrow} title={t.home.speakersTitle} description={t.home.speakersDescription} /><a class="arrow-link" href={path('speakers/', locale)}>{t.home.speakersLink} <span aria-hidden="true">↗</span></a></div>
-      <p class="placeholder-note">{t.home.speakersPlaceholder}</p>
-      <div class="speaker-grid">{speakers.map((speaker, index) => <SpeakerCard {...speaker.data} index={index} locale={locale} />)}</div>
+      {speakers.length > 0 && (
+        <div class="home-showcase">
+          <div class="home-showcase-heading"><span>{t.home.speakersPhotos}</span></div>
+          <div class="home-speaker-carousel" data-speaker-carousel role="region" aria-roledescription={t.home.speakersCarousel} aria-label={t.home.speakersTitle}>
+            <ul class:list={['home-speakers', { 'home-speakers--compact': speakers.length < 4 }]} tabindex="0">
+              {speakers.map((speaker) => (
+                <li class="home-speaker-slide">
+                  <article class="home-speaker-card">
+                    {speaker.profileImage
+                      ? <img src={assetPath(speaker.profileImage)} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                      : <span class="home-speaker-avatar" aria-hidden="true">{speaker.name.slice(0, 1)}</span>}
+                    <h4>{speaker.name}</h4>
+                    <p>{speaker.biography}</p>
+                  </article>
+                </li>
+              ))}
+            </ul>
+            <div class="home-speaker-controls" data-speaker-controls hidden>
+              <button type="button" data-speaker-previous aria-label={t.home.speakersPrevious}><span aria-hidden="true">←</span></button>
+              <button type="button" data-speaker-next aria-label={t.home.speakersNext}><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      )}
     </Container>
   </section>
-  <section class="section sponsor-section">
-    <Container class="sponsor-layout">
-      <SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} />
-      <div><p class="placeholder-note">{t.home.sponsorsPlaceholder}</p><div class="sponsor-grid">{sponsors.map((sponsor) => <SponsorCard {...sponsor.data} locale={locale} />)}</div><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+  <section class="section compact-section sponsor-section">
+    <Container>
+      <div class="section-top"><SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} /><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+      {sponsors.length > 0 && (
+        <div class="home-showcase">
+          <div class="home-showcase-heading"><h3>{t.home.sponsorsShowcase}</h3></div>
+          <ul class="home-partners">
+            {sponsors.map(({ sponsor, tier }) => (
+              <li class="home-partner">
+                <div class="home-partner-logo" aria-hidden="true">
+                  {sponsor.logo
+                    ? <img src={assetPath(sponsor.logo)} alt="" width="208" height="56" loading="lazy" decoding="async" />
+                    : <span>{sponsor.name}</span>}
+                </div>
+                <div>
+                  <h4>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl}>{sponsor.name}</a> : sponsor.name}</h4>
+                  <p>{tier}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p class="home-organizer">{t.footer.organizedBy} <a href="https://ampcommunity.org/">aMP Community</a></p>
+    </Container>
+  </section>
+  <section class="section intro-section">
+    <Container class="intro-grid">
+      <div>
+        <p class="eyebrow">{t.home.historyEyebrow}</p><h2>{t.home.historyTitle}</h2>
+        <figure class="home-history-photo">
+          <Image src={plenary2021} alt={t.home.historyPhotoAlt} width={768} format="webp" loading="lazy" />
+          <figcaption>{t.home.historyPhotoCaption}</figcaption>
+        </figure>
+      </div>
+      <div class="intro-copy">
+        <p>{t.home.historyDescription}</p>
+        <p><a class="arrow-link" href={path('previous-editions/', locale)}>{t.home.historyLink} <span aria-hidden="true">↗</span></a></p>
+        <p><a class="arrow-link" href="https://modern-workplace.pro/">{t.home.officialLink} <span aria-hidden="true">↗</span></a></p>
+        <figure class="home-history-photo">
+          <Image src={community2018} alt={t.home.history2018Alt} width={1100} format="webp" loading="lazy" />
+          <figcaption>{t.home.history2018Caption}</figcaption>
+        </figure>
+      </div>
+    </Container>
+  </section>
+  <section class="section memories-section">
+    <Container>
+      <SectionHeading eyebrow={t.home.memoriesEyebrow} title={t.home.memoriesTitle} description={t.home.memoriesDescription} />
+      <div class="memories-grid">
+        <article class="memories-card">
+          <Image src={audience2018} alt="" width={768} format="webp" loading="lazy" />
+          <div class="memories-copy">
+            <h3>{t.home.photosTitle}</h3>
+            <p>{t.home.photosDescription}</p>
+            <a class="arrow-link" href="https://www.facebook.com/modernworkplaceconferenceparis/photos">{t.home.photosLink} <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="memories-card">
+          <Image src={communityStage} alt="" width={768} format="webp" loading="lazy" />
+          <div class="memories-copy">
+            <h3>{t.home.videosTitle}</h3>
+            <p>{t.home.videosDescription}</p>
+            <a class="arrow-link" href="https://www.youtube.com/channel/UCD8a5YSZzseev69ZIh1bRGg/videos">{t.home.videosLink} <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
     </Container>
   </section>
   <CallToAction locale={locale} />
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-speaker-carousel]').forEach((carousel) => {
+    const list = carousel.querySelector<HTMLUListElement>('.home-speakers');
+    const controls = carousel.querySelector<HTMLElement>('[data-speaker-controls]');
+    const previous = carousel.querySelector<HTMLButtonElement>('[data-speaker-previous]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-speaker-next]');
+    if (!list || !controls || !previous || !next) return;
+
+    const updateControls = () => {
+      const maxScroll = list.scrollWidth - list.clientWidth;
+      controls.hidden = maxScroll <= 1;
+      previous.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= maxScroll - 1;
+    };
+
+    const scroll = (direction: -1 | 1) => {
+      const firstSlide = list.querySelector<HTMLElement>('.home-speaker-slide');
+      if (!firstSlide) return;
+      const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+      list.scrollBy({
+        left: direction * (firstSlide.getBoundingClientRect().width + gap),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    };
+
+    previous.addEventListener('click', () => scroll(-1));
+    next.addEventListener('click', () => scroll(1));
+    list.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+    updateControls();
+  });
+</script>

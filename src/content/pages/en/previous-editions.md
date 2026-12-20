@@ -2,7 +2,7 @@
 locale: en
 pageSlug: previous-editions
 title: Previous editions
-description: A place to look back on the community's shared journey.
+description: Explore archived editions of Modern Workplace Conference Paris.
 ---
 
-This page is a placeholder. Previous edition information will be added in a future phase.
+Explore documented editions and their archived information.

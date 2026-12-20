@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import type { Locale } from '../i18n/config';
+import { path } from '../lib/site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const editions = (await getCollection('editions', ({ data }) => data.locale === locale))
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data)
+  .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.entityId.localeCompare(b.entityId));
+const dateFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:00:00Z`));
+---
+
+<section class="edition-archive" aria-label={isFrench ? 'Éditions' : 'Editions'}>
+  {editions.length === 0 ? (
+    <p>{isFrench ? 'Aucune édition disponible dans cette langue.' : 'No editions are available in this language.'}</p>
+  ) : (
+    <ul class="edition-list">
+      {editions.map((event) => (
+        <li id={event.entityId}>
+          <article class="edition-surface-card archive-edition-card">
+            <p class="archive-year">{event.year}</p>
+            <h2><a href={path(`editions/${event.entityId}/`, locale)}>{event.title}</a></h2>
+            <p>
+              <time datetime={event.startDate}>{formatDate(event.startDate)}</time>
+              {event.endDate !== event.startDate && <> – <time datetime={event.endDate}>{formatDate(event.endDate)}</time></>}
+              {' · '}{event.venue.name}, {event.venue.locality}
+            </p>
+            <p>{event.description}</p>
+            <a class="archive-edition-link" href={path(`editions/${event.entityId}/`, locale)}>
+              {isFrench ? 'Découvrir cette édition' : 'Explore this edition'} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .edition-archive { margin-block: 2rem 0; }
+  .edition-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .archive-edition-card { height: 100%; }
+  .archive-year { margin: 0 0 .75rem; color: var(--color-accent-text); font-size: .8rem; font-weight: 750; letter-spacing: .08em; }
+  .archive-edition-card h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  .archive-edition-card p:not(.archive-year) { max-width: 48rem; margin: .75rem 0 0; color: var(--color-muted); line-height: 1.65; }
+  .archive-edition-card a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; }
+  .archive-edition-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .75rem; font-weight: 700; }
+  .archive-edition-link span { margin-left: .5rem; }
+</style>
