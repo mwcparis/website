@@ -45,12 +45,18 @@ Collection definitions are in [`src/content.config.ts`](../src/content.config.ts
 | Existing collection | Current schema | Consequence for agents |
 | --- | --- | --- |
 | `pages` | `locale`, `pageSlug`, `title`, `description` | Editorial pages are Markdown; `agenda` is a page, not structured session data. |
-| `editions` | `locale`, `title`, `description`, `placeholder: true` | Edition dates, locations, registration references, agenda sources, and entity relationships are not supported. Existing records are placeholders. |
-| `speakers` | `locale`, `name`, `role`, `placeholder: true` | Biographies, photographs, professional links, session associations, and event participation are not supported. Existing records are placeholders. |
-| `sponsors` | `locale`, `name`, `tier`, `placeholder: true` | Descriptions, logos, URLs, stable identity, and edition associations are not supported. Existing records are placeholders. |
-| Organizer/session collections | None | Do not put structured organizers or sessions in an unrelated collection or invent a new schema. |
+| `editions` | Localized event records, dates, venue, registration, status, sponsors, organizers, and optional SEO fields; legacy placeholders are also accepted | Event-specific sponsorship tiers and organizer roles belong to the edition. Sessions are related by their own `eventId`; do not add a session list or unsupported agenda URL. |
+| `speakers` | Localized identity, professional role, biography, and optional organization, image, and links; legacy placeholders are also accepted | Reuse a stable identity across locales and editions. Session participation is referenced from sessions. |
+| `sponsors` | Localized organization identity and description, with optional website, logo, and links; legacy placeholders are also accepted | Reuse sponsor identities. Event-specific tiers belong to the edition's `sponsors` relationship. |
+| `organizers` | Localized organizer identity, biography, and optional image and links | Event-specific organizer roles belong to the edition's `organizers` relationship. |
+| `sessions` | Localized title and description, one `eventId`, `speakerIds`, zoned start/end times, and optional room, format, source URL, track, and topic | Sessions own event and speaker references; do not duplicate these relationships elsewhere. |
 
-The `placeholder: true` literal means these collections currently validate only placeholder records. Do not change placeholder entries into factual records or add unsupported fields. If a request needs fields or relationships the current schema cannot represent, report the blocker and seek a separately authorized architecture task. This agent-foundation work does not change schemas, Markdown content, pages, components, styles, or deployment.
+The schemas accept explicitly marked legacy placeholders as well as structured
+records. A placeholder is not a real entity and cannot satisfy a relationship.
+Inspect [`CONTENT-SCHEMAS.md`](./CONTENT-SCHEMAS.md) for exact fields and
+relationships, [`CONTENT-WORKFLOW.md`](./CONTENT-WORKFLOW.md) for the post-event
+Sessionize archive process, and [`CONTENT-TEMPLATES.md`](./CONTENT-TEMPLATES.md)
+for copy-ready field shapes.
 
 French (`fr`) is the default locale; English (`en`) variants and localized routes follow the existing repository conventions. Do not replace or extend the i18n architecture. See [bilingual-content](../.github/skills/bilingual-content/SKILL.md).
 
@@ -73,21 +79,30 @@ All agents follow the shared lifecycle in [content-validation](../.github/skills
 6. Run relevant project checks and report results.
 7. Present changes for review; do not publish directly to production.
 
-The current `package.json` scripts include `npm run check`, `npm run build`, `npm run test:i18n`, and `npm run test:repository`. Use only checks relevant to a task, and report failures explicitly. Agents do not modify Eventbrite, Sessionize, or other external systems; external integrations remain read-only unless explicitly authorized in a future task.
+For active editions, Sessionize is the live source for agenda and speaker
+listings. Do not create duplicate local Markdown records while the edition is
+in progress. After the full edition ends, manually prepare the reviewed
+repository archive using the [post-event workflow](./CONTENT-WORKFLOW.md).
+Sessionize remains read-only; do not synchronize automatically or write to
+external systems.
+
+The current `package.json` scripts include `npm run check`,
+`npm run validate:content`, `npm run test:content`, `npm run build`,
+`npm run test:i18n`, and `npm run test:repository`. Use only checks relevant to
+a task, and report failures explicitly.
 
 ## Example invocations
 
-- **event:** “Review the supplied official materials for a new MWCP edition. Identify which facts are verified, distinguish registration from agenda sources, and tell me whether the current edition schema can represent them.”
+- **event:** “Review the supplied official materials for a new MWCP edition. Identify which facts are verified, distinguish registration from agenda sources, and prepare records using the existing edition schema and content templates.”
 - **speaker:** “Check the repository for an existing identity matching this verified speaker information, report possible duplicates, and identify which requested profile details the current schema supports.”
 - **sponsor:** “Check whether this organization already appears in the sponsor entries, verify the supplied tier and source links, and report unsupported requested fields.”
 - **organizer:** “Using only the supplied approved committee information, identify which roles are explicitly confirmed and whether the repository has a supported place to represent them.”
-- **session:** “Review this organizer-provided agenda against the existing agenda page and schemas. Identify source gaps, schedule conflicts, and unsupported session fields without creating sample sessions.”
+- **session:** “Review the final Sessionize agenda after the full edition ends. Match existing speaker identities, identify source gaps and schedule conflicts, and prepare archive records using the content workflow and templates.”
 - **content:** “Review the supplied French and English Code of Conduct copy for meaning consistency and existing page conventions; flag policy decisions for human review.”
 
 ## Known limitations
 
-- The content collections are a website foundation, not a complete conference content model; their speaker, sponsor, and edition records are placeholders.
-- No structured session, organizer, relationship, stable entity identity, or source-provenance schema exists.
-- SEO support is limited to the existing editorial page title and description; no per-entity SEO model or added SEO integration is defined here.
+- The structured collections do not include arbitrary source-provenance fields or an agenda URL on the edition record; use supported session `sourceUrl` fields.
+- SEO support is limited to the existing page and edition title/description fields; no additional SEO integration is defined.
 - The agents do not validate or publish claims externally, resolve disputed facts, grant image rights, or approve policy changes.
-- This foundation does not scrape the current public website, migrate or generate conference content, synchronize external platforms, or change production behavior.
+- Sessionize content is not automatically synchronized into Markdown. Post-event records require manual review, verification, and the repository's normal content checks.

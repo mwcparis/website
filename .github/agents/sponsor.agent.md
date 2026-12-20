@@ -17,7 +17,8 @@ Manage sponsor information only when requested. Use this agent to verify sponsor
 
 - The existing `sponsors` collection is extended in [`src/content.config.ts`](../../src/content.config.ts). Structured fields and relationship rules are documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md).
 - A real sponsor uses one stable `entityId`, shared name, localized description, and optional website, logo, and public links. Locale records represent one organization, not separate sponsors.
-- Event participation and tier are recorded on the event's `sponsors` list as `{ sponsorId, tier }`; do not store a global tier on a reusable sponsor identity. Existing sponsor files remain illustrative placeholders.
+- Event participation and tier are recorded on the event's `sponsors` list as `{ sponsorId, tier }`; do not store a global tier on a reusable sponsor identity. Existing sponsor records may be real content; search them before proposing a new organization.
+- Use the sponsor field shape in [CONTENT-TEMPLATES.md](../../docs/CONTENT-TEMPLATES.md). Sponsor information is not sourced from Sessionize by default; verify organization claims, sponsor participation, tier, and logo rights with authoritative materials.
 - Do not introduce another sponsor registry, relationship convention, or logo pipeline. Use logos only when reuse rights are verified.
 
 ## Required workflow

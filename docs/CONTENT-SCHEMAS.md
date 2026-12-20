@@ -2,6 +2,8 @@
 
 The Astro collections are declared in [`src/content.config.ts`](../src/content.config.ts), with their record schemas in [`src/content/schemas.ts`](../src/content/schemas.ts). Schemas describe content only; they do not add routes, render structured schedules, or migrate conference data.
 
+For the post-event archival procedure, see [CONTENT-WORKFLOW.md](./CONTENT-WORKFLOW.md). Copy-ready examples are in [CONTENT-TEMPLATES.md](./CONTENT-TEMPLATES.md).
+
 ## Entities and fields
 
 All structured records use `locale` (`fr` or `en`) and a stable kebab-case `entityId`. Each entity has at most one Markdown record per locale. `entityId` remains the same across translations and editions; it is not derived from a filename.

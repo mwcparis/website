@@ -19,6 +19,9 @@ Manage conference-session information only when requested. Use this agent to ver
 - The `sessions` collection is defined in [`src/content.config.ts`](../../src/content.config.ts), with its fields and relationship rules documented in [`docs/CONTENT-SCHEMAS.md`](../../docs/CONTENT-SCHEMAS.md). The editorial agenda remains in the unchanged `pages` collection.
 - A session has a stable `entityId`, localized title/description, one `eventId`, zero or more `speakerIds`, zoned start/end times, and optional room, format, source URL, track, and topic.
 - Session records own their event and speaker relationships. Do not add duplicate event session lists or speaker-side session lists, and do not create example sessions.
+- Sessionize is the live source for an active edition's agenda and speaker listing. Do not create parallel local session or speaker records while the edition is in progress. After the full edition ends, follow the repository's [post-event content workflow](../../docs/CONTENT-WORKFLOW.md) to prepare a reviewed, one-time Markdown archive from the final Sessionize program.
+- Use Sessionize as a read-only source. Do not scrape the public website, automatically synchronize content, or write changes to Sessionize. Verify which sessions were delivered, preserve Sessionize IDs where established, and use each session's supported `sourceUrl` for its agenda reference.
+- Use the session field shape in [CONTENT-TEMPLATES.md](../../docs/CONTENT-TEMPLATES.md); create locale variants only when their text is approved.
 
 ## Required workflow
 
