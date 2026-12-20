@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Container from '../../../../components/Container.astro';
+import SessionizeEmbed from '../../../../components/SessionizeEmbed.astro';
+import { defaultLocale } from '../../../../i18n/config';
+import { path } from '../../../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('editions'))
+    .map(({ data }) => data)
+    .filter((data) => 'entityId' in data);
+  return entries.map((event) => ({
+    params: {
+      locale: event.locale === defaultLocale ? undefined : event.locale,
+      entityId: event.entityId,
+    },
+    props: {
+      event,
+      availableLocales: entries.filter((entry) => entry.entityId === event.entityId).map((entry) => entry.locale),
+    },
+  }));
+}
+
+const { event, availableLocales } = Astro.props;
+const locale = event.locale;
+const isFrench = locale === 'fr';
+const [sessionEntries, speakerEntries, organizerEntries, sponsorEntries] = await Promise.all([
+  getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === event.entityId),
+  getCollection('speakers', ({ data }) => data.locale === locale),
+  getCollection('organizers', ({ data }) => data.locale === locale),
+  getCollection('sponsors', ({ data }) => data.locale === locale),
+]);
+const speakerIds = new Set(sessionEntries.flatMap(({ data }) => data.speakerIds));
+const speakers = speakerEntries
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data)
+  .filter((data) => speakerIds.has(data.entityId))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
+const organizersById = new Map(organizerEntries.map(({ data }) => [data.entityId, data]));
+const organizers = event.organizers.flatMap((relationship) => {
+  const organizer = organizersById.get(relationship.organizerId);
+  return organizer ? [{ ...relationship, organizer }] : [];
+});
+const sponsorsById = new Map(sponsorEntries
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data)
+  .map((data) => [data.entityId, data]));
+const sponsors = event.sponsors.flatMap((relationship) => {
+  const sponsor = sponsorsById.get(relationship.sponsorId);
+  return sponsor ? [{ ...relationship, sponsor }] : [];
+});
+const dateFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:00:00Z`));
+const statusLabels = {
+  upcoming: isFrench ? 'À venir' : 'Upcoming',
+  'registration-open': isFrench ? 'Inscriptions ouvertes' : 'Registration open',
+  'registration-closed': isFrench ? 'Inscriptions closes' : 'Registration closed',
+  'sold-out': isFrench ? 'Complet' : 'Sold out',
+  completed: isFrench ? 'Terminée' : 'Completed',
+  cancelled: isFrench ? 'Annulée' : 'Cancelled',
+};
+const slug = `editions/${event.entityId}/`;
+---
+
+<BaseLayout title={event.seo?.title ?? event.title} description={event.seo?.description ?? event.description} locale={locale} slug={slug} availableLocales={availableLocales}>
+  <section class="edition-surface">
+    <Container class="edition-shell">
+      <a class="edition-back-link" href={path('previous-editions/', locale)}>← {isFrench ? 'Toutes les éditions' : 'All editions'}</a>
+      <header class="edition-hero">
+        <p class="edition-eyebrow">{event.year} <span aria-hidden="true">/</span> {isFrench ? 'Édition' : 'Edition'}</p>
+        <h1 class="edition-page-title">{event.title}</h1>
+        <p class="edition-description">{event.description}</p>
+        <dl class="edition-overview-details">
+          <div>
+            <dt>{isFrench ? 'Dates' : 'Dates'}</dt>
+            <dd>
+              <time datetime={event.startDate}>{formatDate(event.startDate)}</time>
+              {event.endDate !== event.startDate && <> – <time datetime={event.endDate}>{formatDate(event.endDate)}</time></>}
+            </dd>
+          </div>
+          <div>
+            <dt>{isFrench ? 'Lieu' : 'Venue'}</dt>
+            <dd>{[event.venue.name, event.venue.locality, event.venue.region, event.venue.country].filter(Boolean).join(', ')}</dd>
+          </div>
+          <div><dt>{isFrench ? 'Statut' : 'Status'}</dt><dd>{statusLabels[event.status]}</dd></div>
+        </dl>
+      </header>
+      <div class="edition-overview">
+        <nav class="edition-links" aria-label={isFrench ? 'Explorer cette édition' : 'Explore this edition'}>
+          <a href={path(`${slug}agenda/`, locale)}>{isFrench ? 'Programme' : 'Programme'}</a>
+          <a href="#speakers">{isFrench ? 'Intervenant·es' : 'Speakers'}</a>
+          <a href="#sponsors">{isFrench ? 'Partenaires' : 'Sponsors'}</a>
+          {event.registrationUrl && (
+            <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer">
+              {isFrench ? 'Page d’inscription' : 'Registration page'}{event.registrationProvider && ` · ${event.registrationProvider}`}
+            </a>
+          )}
+        </nav>
+        {event.organizers.length > 0 && (
+          <section class="edition-section" aria-labelledby="organizers-title">
+            <h2 id="organizers-title">{isFrench ? 'Équipe d’organisation' : 'Organizing team'}</h2>
+            {organizers.length > 0 && (
+              <ul class="organizer-list">
+                {organizers.map(({ organizer, role }) => (
+                  <li class="edition-surface-card organizer-card">
+                    <h3>{organizer.displayName}</h3>
+                    <p>{role}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {organizers.length < event.organizers.length && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
+          </section>
+        )}
+        <section class="edition-section" id="speakers" aria-labelledby="speakers-title">
+          <h2 id="speakers-title">{isFrench ? 'Intervenant·es' : 'Speakers'}</h2>
+          {event.entityId === 'mwcp-2025' && (
+            <details class="speaker-disclosure">
+              <summary>{isFrench ? 'Intervenant·es 2025 sur Sessionize' : '2025 speakers on Sessionize'}</summary>
+              <SessionizeEmbed locale={locale} view="speakers-2025" />
+            </details>
+          )}
+          {event.entityId !== 'mwcp-2025' && (speakers.length > 0 ? (
+            <details class="speaker-disclosure">
+              <summary>{isFrench ? `Profils des intervenant·es (${speakers.length})` : `Speaker profiles (${speakers.length})`}</summary>
+              <ul class="profile-list">
+                {speakers.map((speaker) => (
+                  <li>
+                    <article class="edition-surface-card profile-card">
+                      <h3>{speaker.name}</h3>
+                      <p class="profile-role">{speaker.role}{speaker.organization && ` · ${speaker.organization}`}</p>
+                      <p>{speaker.biography}</p>
+                      {speaker.links && speaker.links.length > 0 && (
+                        <ul class="profile-links">{speaker.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+                      )}
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <p>{isFrench ? 'Aucun profil d’intervenant·e n’est disponible pour cette édition dans cette langue.' : 'No speaker profiles are available for this edition in this language.'}</p>
+          ))}
+          {event.entityId !== 'mwcp-2025' && speakers.length > 0 && speakers.length < speakerIds.size && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
+        </section>
+        <section class="edition-section" id="sponsors" aria-labelledby="sponsors-title">
+          <h2 id="sponsors-title">{isFrench ? 'Partenaires' : 'Sponsors'}</h2>
+          {sponsors.length > 0 ? (
+            <ul class="sponsor-list">
+              {sponsors.map(({ sponsor, tier }) => (
+                <li class="edition-surface-card">
+                  <h3>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">{sponsor.name}</a> : sponsor.name}</h3>
+                  <p>{tier}</p>
+                  <p>{sponsor.description}</p>
+                  {sponsor.links && sponsor.links.length > 0 && (
+                    <ul>{sponsor.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{event.sponsors.length === 0
+              ? (isFrench ? 'Aucun partenaire vérifié n’est renseigné pour cette édition.' : 'No verified sponsors are listed for this edition.')
+              : (isFrench ? 'Les profils des partenaires ne sont pas disponibles dans cette langue.' : 'Sponsor profiles are not available in this language.')}</p>
+          )}
+          {sponsors.length > 0 && sponsors.length < event.sponsors.length && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
+          <a href={path('sponsors/', locale)}>{isFrench ? 'En savoir plus sur les partenaires' : 'More about sponsors'}</a>
+        </section>
+      </div>
+    </Container>
+  </section>
+</BaseLayout>
+
+<style>
+  .edition-overview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem 2rem; margin: 2rem 0 0; }
+  .edition-overview-details dt { color: var(--color-muted); font-size: .75rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .edition-overview-details dd { margin: .35rem 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+  .edition-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; margin-top: 2rem; }
+  .edition-links { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem 1.15rem; border: 1px solid rgb(25 33 51 / 10%); border-radius: .85rem; background: #fff; }
+  .edition-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .45rem .85rem; border-radius: 99rem; background: var(--color-lavender-surface); color: var(--color-ink); font-weight: 650; text-decoration: none; }
+  .edition-links a:hover { background: #dcd9ed; }
+  .edition-section { scroll-margin-top: 2rem; }
+  .edition-section h2 { margin: 0 0 1.25rem; color: var(--color-accent-text); font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  .organizer-list, .profile-list, .sponsor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .organizer-card h3, .profile-card h3, .sponsor-list h3 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  .organizer-card p, .profile-role { margin: .5rem 0 0; color: var(--color-accent-text); font-size: .9rem; font-weight: 650; line-height: 1.5; }
+  .profile-card { height: 100%; }
+  .profile-card > p:not(.profile-role), .sponsor-list p { color: var(--color-muted); line-height: 1.65; }
+  .profile-card > p:not(.profile-role) { margin: .75rem 0 0; }
+  .speaker-disclosure > summary { cursor: pointer; padding: 1rem 1.15rem; border: 1px solid rgb(25 33 51 / 10%); border-radius: .85rem; background: #fff; font-weight: 700; }
+  .speaker-disclosure[open] > summary { margin-bottom: 1rem; }
+  .profile-links { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .edition-section a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .edition-section > p { line-height: 1.65; color: var(--color-muted); }
+  @media (max-width: 42rem) { .edition-hero { margin-top: 1.25rem; } }
+</style>

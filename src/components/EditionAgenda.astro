@@ -1,0 +1,522 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from './Container.astro';
+import { path } from '../lib/site';
+import { groupSessionsByStart } from '../lib/edition-agenda';
+import type { Locale } from '../i18n/config';
+
+interface Props {
+  entityId: string;
+  locale: Locale;
+}
+
+const { entityId, locale } = Astro.props;
+const isFrench = locale === 'fr';
+const [editionEntries, sessionEntries, speakerEntries] = await Promise.all([
+  getCollection('editions'),
+  getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === entityId),
+  getCollection('speakers'),
+]);
+
+const editionEntry = editionEntries.find(
+  ({ data }) => 'entityId' in data && data.entityId === entityId && data.locale === locale,
+);
+if (!editionEntry || !('entityId' in editionEntry.data)) {
+  throw new Error(`Missing ${locale} edition record for agenda: ${entityId}`);
+}
+const edition = editionEntry.data;
+
+const sessions = sessionEntries
+  .slice()
+  .sort((a, b) => Date.parse(a.data.startTime) - Date.parse(b.data.startTime));
+
+// Use a localized speaker record where one exists; the identity's name can
+// still be shown from its other-language record when a translation is absent.
+const speakerRecords = speakerEntries.flatMap(({ data }) => (
+  'entityId' in data ? [data] : []
+));
+const speakersById = new Map<string, (typeof speakerRecords)[number]>();
+for (const speaker of speakerRecords) {
+  if (!speakersById.has(speaker.entityId)) speakersById.set(speaker.entityId, speaker);
+}
+for (const speaker of speakerRecords) {
+  if (speaker.locale === locale) speakersById.set(speaker.entityId, speaker);
+}
+
+const parisDateKey = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Paris',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const dayFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
+  timeZone: 'Europe/Paris',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+const eventDateFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+const timeFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
+  timeZone: 'Europe/Paris',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const eventDate = (date: string) => eventDateFormatter.format(new Date(`${date}T00:00:00Z`));
+const formatTime = (dateTime: string) => timeFormatter.format(new Date(dateTime));
+
+const dayGroups = new Map<string, typeof sessions>();
+for (const session of sessions) {
+  const key = parisDateKey.format(new Date(session.data.startTime));
+  const group = dayGroups.get(key) ?? [];
+  group.push(session);
+  dayGroups.set(key, group);
+}
+const days = [...dayGroups.entries()].map(([key, daySessions]) => ({
+  key,
+  id: `agenda-day-${key}`,
+  label: dayFormatter.format(new Date(`${key}T12:00:00Z`)),
+  groups: groupSessionsByStart(daySessions),
+}));
+
+const sourceUrls = [...new Set(
+  sessions.map(({ data }) => data.sourceUrl).filter((source): source is string => Boolean(source)),
+)];
+const availableLocales = editionEntries
+  .filter(({ data }) => 'entityId' in data && data.entityId === entityId)
+  .map(({ data }) => data.locale as Locale);
+const agendaSlug = `editions/${edition.entityId}/agenda/`;
+const labels = isFrench
+  ? {
+      agenda: 'Agenda',
+      edition: 'Édition',
+      back: 'Retour à l’édition',
+      days: 'Journées du programme',
+      timezone: 'Horaires indiqués en heure locale de Paris.',
+      startsAt: 'Début à',
+      room: 'Salle',
+      speakers: 'Intervenant·es',
+      sources: 'Sources des sessions',
+      empty: 'Aucune session n’est enregistrée dans cette langue pour cette édition.',
+    }
+  : {
+      agenda: 'Agenda',
+      edition: 'Edition',
+      back: 'Back to edition',
+      days: 'Programme days',
+      timezone: 'Times are shown in Paris local time.',
+      startsAt: 'Starts at',
+      room: 'Room',
+      speakers: 'Speakers',
+      sources: 'Session sources',
+      empty: 'No sessions are currently recorded in this language for this edition.',
+    };
+---
+
+<BaseLayout
+  title={`${labels.agenda} · ${edition.title}`}
+  description={edition.description}
+  locale={locale}
+  slug={agendaSlug}
+  availableLocales={availableLocales}
+>
+  <section class="edition-surface edition-agenda" aria-labelledby="edition-agenda-title">
+    <Container>
+      <div class="edition-shell">
+        <a class="agenda-back-link" href={path(`editions/${edition.entityId}/`, locale)}>
+          <span aria-hidden="true">←</span> {labels.back}
+        </a>
+
+        <header class="edition-hero agenda-heading">
+          <p class="agenda-eyebrow">{edition.year} <span aria-hidden="true">/</span> {labels.edition}</p>
+          <h1 id="edition-agenda-title">{labels.agenda}</h1>
+          <p class="agenda-edition-title">{edition.title}</p>
+          <p class="agenda-edition-details">
+            <time datetime={edition.startDate}>{eventDate(edition.startDate)}</time>
+            {edition.startDate !== edition.endDate && (
+              <> – <time datetime={edition.endDate}>{eventDate(edition.endDate)}</time></>
+            )}
+            <span aria-hidden="true">·</span>
+            <span>{edition.venue.name}, {edition.venue.locality}</span>
+          </p>
+          <p class="agenda-description">{edition.description}</p>
+          {sourceUrls.length > 0 && (
+            <nav class="agenda-sources" aria-label={labels.sources}>
+              <span class="agenda-sources-label">{labels.sources}</span>
+              <ul>
+                {sourceUrls.map((sourceUrl, index) => (
+                  <li>
+                    <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {sourceUrls.length === 1 ? labels.sources : `${labels.sources} ${index + 1}`}
+                      <span class="agenda-external-mark" aria-hidden="true"> ↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </header>
+
+        {days.length > 0 ? (
+          <>
+            <nav class="agenda-day-navigation" aria-label={labels.days}>
+              <span class="agenda-day-navigation-label">{labels.days}</span>
+              <ul>
+                {days.map((day) => (
+                  <li><a href={`#${day.id}`}>{day.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+
+            <div class="agenda-schedule">
+              <p class="agenda-timezone">{labels.timezone}</p>
+              {days.map((day) => (
+                <section class="agenda-day" id={day.id} aria-labelledby={`${day.id}-title`}>
+                  <h2 id={`${day.id}-title`}>
+                    <time datetime={day.key}>{day.label}</time>
+                  </h2>
+                  {day.groups.map((group) => (
+                    <section class="agenda-time-group">
+                      <h3>{labels.startsAt} <time datetime={new Date(group.start).toISOString()}>{formatTime(new Date(group.start).toISOString())}</time></h3>
+                      <ol class="agenda-session-grid">
+                        {group.sessions.map(({ data }) => {
+                          const linkedSpeakers = data.speakerIds
+                            .map((speakerId) => speakersById.get(speakerId))
+                            .filter((speaker) => speaker !== undefined);
+                          return (
+                            <li>
+                              <article class="edition-surface-card agenda-session-card">
+                                <p class="agenda-session-time">
+                                  <time datetime={data.startTime}>{formatTime(data.startTime)}</time>
+                                  <span aria-hidden="true">–</span>
+                                  <time datetime={data.endTime}>{formatTime(data.endTime)}</time>
+                                </p>
+                                <h4>{data.title}</h4>
+                                <p class="agenda-session-description">{data.description}</p>
+                                {(data.room || linkedSpeakers.length > 0 || data.format || data.track || data.topic) && (
+                                  <ul class="agenda-session-details">
+                                    {data.room && <li class="agenda-room">{labels.room}: {data.room}</li>}
+                                    {linkedSpeakers.length > 0 && (
+                                      <li class="agenda-speakers">
+                                        <span class="agenda-detail-label">{labels.speakers}:</span>
+                                        {linkedSpeakers.map(({ name }) => <span class="agenda-speaker-name">{name}</span>)}
+                                      </li>
+                                    )}
+                                    {data.format && <li class="agenda-tag">{data.format}</li>}
+                                    {data.track && <li class="agenda-tag">{data.track}</li>}
+                                    {data.topic && <li class="agenda-tag">{data.topic}</li>}
+                                  </ul>
+                                )}
+                              </article>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </section>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p class="agenda-empty-state" role="status">{labels.empty}</p>
+        )}
+      </div>
+    </Container>
+  </section>
+</BaseLayout>
+
+<style>
+  .edition-agenda {
+    --agenda-ink: #192133;
+    --agenda-muted: #586174;
+    --agenda-blue: #3156c8;
+    --agenda-purple: #5e4c9f;
+    --agenda-lavender: #e9e9f2;
+  }
+
+  .agenda-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--agenda-blue);
+    font-weight: 650;
+    text-underline-offset: 0.2em;
+  }
+
+  .agenda-eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--agenda-purple);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .agenda-eyebrow span {
+    padding-inline: 0.25rem;
+    color: var(--agenda-muted);
+  }
+
+  .agenda-heading h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .agenda-edition-title {
+    position: relative;
+    z-index: 1;
+    max-width: 48rem;
+    margin: 0.8rem 0 0;
+    font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .agenda-edition-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.65rem;
+    margin: 1rem 0 0;
+    color: var(--agenda-muted);
+    font-size: 0.95rem;
+  }
+
+  .agenda-description {
+    position: relative;
+    z-index: 1;
+    max-width: 48rem;
+    margin: 1rem 0 0;
+    line-height: 1.65;
+  }
+
+  .agenda-sources {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.85rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .agenda-sources-label,
+  .agenda-day-navigation-label {
+    color: var(--agenda-muted);
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .agenda-sources ul,
+  .agenda-day-navigation ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agenda-sources a {
+    color: var(--agenda-blue);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .agenda-external-mark {
+    white-space: nowrap;
+  }
+
+  .agenda-day-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin: 2rem 0 1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgb(25 33 51 / 10%);
+    border-radius: 0.85rem;
+    background: #fff;
+  }
+
+  .agenda-day-navigation a {
+    display: inline-flex;
+    min-height: 2.6rem;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    border-radius: 99rem;
+    background: var(--agenda-lavender);
+    color: var(--agenda-ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .agenda-day-navigation a:hover {
+    background: #dcd9ed;
+  }
+
+  .agenda-timezone {
+    margin: 0 0 1.25rem;
+    color: var(--agenda-muted);
+    font-size: 0.9rem;
+  }
+
+  .agenda-day {
+    margin-top: 2.5rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .agenda-day h2 {
+    margin: 0 0 1rem;
+    color: var(--agenda-purple);
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    text-transform: capitalize;
+  }
+
+  .agenda-time-group {
+    margin-top: 1.75rem;
+  }
+
+  .agenda-time-group > h3 {
+    margin: 0 0 0.75rem;
+    color: var(--agenda-ink);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .agenda-session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agenda-session-card {
+    height: 100%;
+    border-left: 0.25rem solid var(--agenda-purple);
+    box-shadow: 0 0.35rem 1.25rem rgb(25 33 51 / 6%);
+  }
+
+  .agenda-session-time {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    margin: 0 0 0.85rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.4rem;
+    background: var(--agenda-lavender);
+    color: var(--agenda-purple);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+  }
+
+  .agenda-session-card h4 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+
+  .agenda-session-description {
+    margin: 0.75rem 0 0;
+    color: var(--agenda-muted);
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+
+  .agenda-session-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agenda-room,
+  .agenda-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.45rem;
+    background: var(--agenda-lavender);
+    color: var(--agenda-ink);
+    font-size: 0.83rem;
+    font-weight: 650;
+  }
+
+  .agenda-speakers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    width: 100%;
+    align-items: baseline;
+    color: var(--agenda-ink);
+    line-height: 1.5;
+  }
+
+  .agenda-detail-label {
+    color: var(--agenda-muted);
+    font-size: 0.8rem;
+    font-weight: 750;
+  }
+
+  .agenda-speaker-name:not(:last-child)::after {
+    content: ",";
+  }
+
+  .agenda-empty-state {
+    margin: 2rem 0 0;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgb(25 33 51 / 12%);
+    border-left: 0.3rem solid var(--agenda-purple);
+    border-radius: 0.85rem;
+    background: #fff;
+    color: var(--agenda-muted);
+    line-height: 1.6;
+  }
+
+  .agenda-back-link:focus-visible,
+  .agenda-sources a:focus-visible,
+  .agenda-day-navigation a:focus-visible {
+    outline: 3px solid var(--agenda-blue);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 42rem) {
+    .agenda-heading {
+      margin-top: 1.25rem;
+    }
+
+    .agenda-day-navigation {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .agenda-day-navigation ul {
+      width: 100%;
+    }
+
+    .agenda-day-navigation a {
+      min-height: 2.75rem;
+    }
+  }
+</style>

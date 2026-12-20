@@ -1,11 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import event2026 from '../assets/home/mwcp-2026.png';
+import community2018 from '../assets/home/mwcp-2018.png';
+import communityStage from '../assets/home/community-stage.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from './Container.astro';
 import Hero from './Hero.astro';
 import SectionHeading from './SectionHeading.astro';
-import SpeakerCard from './SpeakerCard.astro';
-import SponsorCard from './SponsorCard.astro';
 import CallToAction from './CallToAction.astro';
 import { path } from '../lib/site';
 import { defaultLocale, type Locale } from '../i18n/config';
@@ -14,13 +16,30 @@ import { getTranslations } from '../i18n/ui';
 interface Props { locale?: Locale }
 const { locale = defaultLocale } = Astro.props;
 const t = getTranslations(locale);
-const speakers = (await getCollection('speakers', ({ data }) => data.locale === locale && 'placeholder' in data))
-  .sort((a, b) => a.id.localeCompare(b.id));
-const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === locale && 'placeholder' in data))
-  .sort((a, b) => a.id.localeCompare(b.id));
+const homeEntries = await getCollection('pages', ({ data }) => data.pageSlug === 'home' && data.locale === locale);
+if (homeEntries.length !== 1) throw new Error(`Expected one homepage content entry for ${locale}; found ${homeEntries.length}`);
+const homePage = homeEntries[0];
+const { Content } = await render(homePage);
 ---
 <BaseLayout locale={locale}>
   <Hero locale={locale} />
+  <section class="section home-edition-section" id="edition-2026">
+    <Container>
+      <article class="home-edition-card">
+        <Image src={event2026} alt={t.home.eventImageAlt} width={768} format="webp" loading="lazy" />
+        <div class="home-edition-copy">
+          <p class="eyebrow">{t.home.eventEyebrow}</p>
+          <h2>{homePage.data.title}</h2>
+          <p class="home-edition-details">{homePage.data.description}</p>
+          <div class="home-edition-content"><Content /></div>
+          <div class="home-edition-links">
+            <a class="arrow-link" href={path('agenda/', locale)}>{t.home.eventAgenda} <span aria-hidden="true">↗</span></a>
+            <a class="arrow-link" href={path('speakers/', locale)}>{t.home.eventSpeakers} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+    </Container>
+  </section>
   <section class="section intro-section" id="community">
     <Container class="intro-grid">
       <div><p class="eyebrow">{t.home.introEyebrow} <span aria-hidden="true">✳</span></p><h2>{t.home.introTitle}<br /><em>{t.home.introTitleEmphasis}</em></h2></div>
@@ -31,20 +50,37 @@ const sponsors = (await getCollection('sponsors', ({ data }) => data.locale === 
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.topicsEyebrow} title={t.home.topicsTitle} description={t.home.topicsDescription} /><span class="section-mark" aria-hidden="true">✳</span></div>
       <div class="topic-grid">{t.home.topics.map((topic) => <article class="topic-card"><div class="topic-top"><span>{topic.number} / {t.home.topicLabel}</span><span class="topic-icon" aria-hidden="true">{topic.icon}</span></div><h3>{topic.title}</h3><p>{topic.text}</p></article>)}</div>
-      <p class="placeholder-note">{t.home.topicsPlaceholder}</p>
     </Container>
   </section>
-  <section class="section speakers-section">
+  <section class="section compact-section speakers-section">
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.speakersEyebrow} title={t.home.speakersTitle} description={t.home.speakersDescription} /><a class="arrow-link" href={path('speakers/', locale)}>{t.home.speakersLink} <span aria-hidden="true">↗</span></a></div>
-      <p class="placeholder-note">{t.home.speakersPlaceholder}</p>
-      <div class="speaker-grid">{speakers.map((speaker, index) => <SpeakerCard {...speaker.data} index={index} locale={locale} />)}</div>
     </Container>
   </section>
-  <section class="section sponsor-section">
+  <section class="section compact-section sponsor-section">
     <Container class="sponsor-layout">
       <SectionHeading eyebrow={t.home.sponsorsEyebrow} title={t.home.sponsorsTitle} description={t.home.sponsorsDescription} />
-      <div><p class="placeholder-note">{t.home.sponsorsPlaceholder}</p><div class="sponsor-grid">{sponsors.map((sponsor) => <SponsorCard {...sponsor.data} locale={locale} />)}</div><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+      <div><a class="arrow-link" href={path('sponsors/', locale)}>{t.home.sponsorsLink} <span aria-hidden="true">↗</span></a></div>
+    </Container>
+  </section>
+  <section class="section intro-section">
+    <Container class="intro-grid">
+      <div>
+        <p class="eyebrow">{t.home.historyEyebrow}</p><h2>{t.home.historyTitle}</h2>
+        <figure class="home-history-photo">
+          <Image src={communityStage} alt={t.home.historyPhotoAlt} width={768} format="webp" loading="lazy" />
+          <figcaption>{t.home.historyPhotoCaption}</figcaption>
+        </figure>
+      </div>
+      <div class="intro-copy">
+        <p>{t.home.historyDescription}</p>
+        <p><a class="arrow-link" href={path('previous-editions/', locale)}>{t.home.historyLink} <span aria-hidden="true">↗</span></a></p>
+        <p><a class="arrow-link" href="https://modern-workplace.pro/">{t.home.officialLink} <span aria-hidden="true">↗</span></a></p>
+        <figure class="home-history-photo">
+          <Image src={community2018} alt={t.home.history2018Alt} width={1100} format="webp" loading="lazy" />
+          <figcaption>{t.home.history2018Caption}</figcaption>
+        </figure>
+      </div>
     </Container>
   </section>
   <CallToAction locale={locale} />

@@ -2,7 +2,7 @@
 locale: en
 pageSlug: speakers
 title: Speakers
-description: Available speaker profiles from the past 2025 MWCP edition.
+description: Find speakers from the 2026 and 2025 MWCP editions.
 ---
 
-Available speaker profiles from the past 2025 edition are listed under [Previous editions](../previous-editions/#mwcp-2025).
+[View speakers from the 2025 edition](../editions/mwcp-2025/#speakers).

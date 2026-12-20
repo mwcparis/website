@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
+import { parse } from 'yaml';
 
-const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'speakers/', 'sponsors/'];
+const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
 const readPage = (route) => readFile(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
 
 test('each French and English page links to its matching translation', async () => {
@@ -22,69 +23,152 @@ test('each French and English page links to its matching translation', async () 
   }
 });
 
+test('navigation marks the current page in both languages', async () => {
+  for (const prefix of ['', 'en/']) {
+    for (const route of ['agenda/', 'contact/', 'previous-editions/', 'editions/mwcp-2025/']) {
+      const html = await readPage(`${prefix}${route}`);
+      const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+      assert.ok(header);
+      assert.ok(header.includes(`href="/website/${prefix}${route}" aria-current="page"`), `${prefix}${route}`);
+    }
+    const agenda = await readPage(`${prefix}editions/mwcp-2025/agenda/`);
+    const header = agenda.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header?.includes('nav-section-active'));
+    assert.ok(!header.includes('aria-current="page"'));
+  }
+});
+
 test('homepages show content in the selected language', async () => {
   const french = await readPage('');
   const english = await readPage('en/');
-  assert.ok(french.includes('Intervenant·e à annoncer'));
-  assert.ok(!french.includes('Speaker to be announced'));
-  assert.ok(english.includes('Speaker to be announced'));
-  assert.ok(!english.includes('Intervenant·e à annoncer'));
+  assert.ok(french.includes('Intelligence artificielle'));
+  assert.ok(!french.includes('Artificial intelligence'));
+  assert.ok(english.includes('Artificial intelligence'));
+  assert.ok(!english.includes('Intelligence artificielle'));
+  assert.ok(!french.includes('Intervenant·e à annoncer'));
+  assert.ok(!english.includes('Speaker to be announced'));
   assert.ok(!french.includes('Alexis Conia'));
   assert.ok(!english.includes('Alexis Conia'));
 });
 
-test('the 2025 archive renders verified event and session details in both locales', async () => {
-  const french = await readPage('previous-editions/');
-  const english = await readPage('en/previous-editions/');
-  for (const html of [french, english]) {
-    assert.ok(html.includes('id="mwcp-2025"'));
-    assert.ok(html.includes('EPITECH, 24 Rue Pasteur'));
-    assert.ok(html.includes('Le Kremlin-Bicêtre'));
-    assert.ok(html.includes('Chloé Moreau'));
-    assert.ok(html.includes('Alexis Conia'));
-    assert.ok(html.includes('https://www.eventbrite.fr/e/billets-modern-workplace-conference-paris-2025-hybride-1232220387349'));
-    assert.ok(html.includes('https://mwcp25.sessionize.com/schedule'));
-    assert.equal((html.match(/class="edition-organizer"/g) ?? []).length, 12);
-    assert.equal((html.match(/class="edition-speaker-profile"/g) ?? []).length, 84);
-    assert.equal((html.match(/class="edition-session"/g) ?? []).length, 65);
-    assert.equal((html.match(/class="edition-organizers"/g) ?? []).length, 1);
+test('homepages show the provided historical images and localized 2026 information', async () => {
+  for (const [prefix, description, photoAlt, agenda, speakers] of [
+    ['', '23 et 24 juin 2026', 'La communauté réunie à MWCP 2018', 'Voir l’agenda 2026', 'Voir les intervenant·es 2026'],
+    ['en/', '23 and 24 June 2026', 'The community together at MWCP 2018', 'View the 2026 agenda', 'View the 2026 speakers'],
+  ]) {
+    const html = await readPage(prefix);
+    assert.ok(html.includes('id="edition-2026"'));
+    const hero = html.match(/<section class="hero">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero?.includes('class="hero-art" aria-hidden="true"'));
+    assert.ok(hero.includes('class="art-orbit orbit-one"'));
+    assert.ok(!hero.includes('mwcp-2018'));
+    assert.ok(html.indexOf('mwcp-2018') > html.indexOf('id="community"'));
+    assert.ok(html.includes(description));
+    assert.ok(html.includes(photoAlt));
+    assert.ok(html.includes(agenda));
+    assert.ok(html.includes(speakers));
+    assert.ok(html.includes(`href="/website/${prefix}agenda/"`));
+    assert.ok(html.includes(`href="/website/${prefix}speakers/"`));
+    const images = [...html.matchAll(/<img\b[^>]*src="(\/website\/_astro\/[^"]+\.webp)"[^>]*>/g)];
+    assert.equal(images.length, 3);
+    for (const [, src] of images) {
+      await readFile(new URL(`../dist/${src.slice('/website/'.length)}`, import.meta.url));
+    }
+    await assert.rejects(readPage(`${prefix}home/`), { code: 'ENOENT' });
   }
-  assert.ok(french.includes('10 juin 2025'));
-  assert.ok(english.includes('10 June 2025'));
-  for (const html of [french, english]) {
-    assert.ok(html.includes('09:00'));
-    assert.ok(html.includes('09:50'));
-  }
-  assert.ok(french.includes('ÉDITION PASSÉE'));
-  assert.ok(english.includes('PAST EDITION'));
-  assert.ok(french.includes('Boostez Microsoft 365 Copilot avec des agents personnalisés'));
-  assert.ok(english.includes('Microsoft 365 Copilot'));
-  assert.ok(french.includes('Programme publié'));
-  assert.ok(english.includes('Published programme'));
 });
 
-test('agenda pages link to the localized 2025 archive within the GitHub Pages base path', async () => {
-  const frenchAgenda = await readPage('agenda/');
-  const englishAgenda = await readPage('en/agenda/');
-  const frenchHref = frenchAgenda.match(/href="([^"]*previous-editions\/#mwcp-2025)"/)?.[1];
-  const englishHref = englishAgenda.match(/href="([^"]*previous-editions\/#mwcp-2025)"/)?.[1];
-  assert.ok(frenchHref);
-  assert.ok(englishHref);
-  assert.equal(new URL(frenchHref, 'https://mwcparis.github.io/website/agenda/').pathname, '/website/previous-editions/');
-  assert.equal(new URL(englishHref, 'https://mwcparis.github.io/website/en/agenda/').pathname, '/website/en/previous-editions/');
+test('edition index is concise and 2025 details and sessions have dedicated pages', async () => {
+  for (const prefix of ['', 'en/']) {
+    const index = await readPage(`${prefix}previous-editions/`);
+    const edition = await readPage(`${prefix}editions/mwcp-2025/`);
+    const agenda = await readPage(`${prefix}editions/mwcp-2025/agenda/`);
+    assert.ok(index.includes(`href="/website/${prefix}editions/mwcp-2025/"`));
+    assert.ok(index.includes('id="mwcp-2025"'));
+    assert.ok(index.includes(prefix ? 'Explore documented editions and their archived information.' : 'Retrouvez les éditions documentées et accédez à leurs informations archivées.'));
+    assert.ok(index.includes('EPITECH, 24 Rue Pasteur'));
+    assert.ok(!index.includes('agenda-session-card'));
+    assert.ok(!index.includes('Alexis Conia'));
+    assert.ok(edition.includes('EPITECH, 24 Rue Pasteur'));
+    assert.ok(edition.includes('Chloé Moreau'));
+    assert.ok(edition.includes('id="speakers"'));
+    assert.ok(edition.includes('src="https://sessionize.com/api/v2/mdbg56ai/view/Speakers"'));
+    assert.ok(edition.includes('href="https://mwcp25.sessionize.com/speakers"'));
+    assert.ok(edition.includes(prefix ? '2025 speakers on Sessionize' : 'Intervenant·es 2025 sur Sessionize'));
+    assert.ok(!edition.includes(prefix ? 'photos and profiles' : 'photos et profils'));
+    assert.ok(!edition.includes(prefix ? 'Archived profiles' : 'Profils archivés'));
+    assert.ok(edition.includes('id="sponsors"'));
+    assert.ok(edition.includes(`href="/website/${prefix}editions/mwcp-2025/agenda/"`));
+    assert.ok(edition.includes('https://www.eventbrite.fr/e/billets-modern-workplace-conference-paris-2025-hybride-1232220387349'));
+    assert.equal((edition.match(/class="edition-surface-card organizer-card"/g) ?? []).length, 12);
+    assert.ok(!edition.includes('class="edition-surface-card profile-card"'));
+    assert.ok(edition.includes(prefix ? 'No verified sponsors are listed' : 'Aucun partenaire vérifié'));
+    assert.equal((agenda.match(/class="edition-surface-card agenda-session-card"/g) ?? []).length, 65);
+    assert.ok(agenda.includes('09:00'));
+    assert.ok(agenda.includes('09:50'));
+    assert.ok(agenda.includes('https://mwcp25.sessionize.com/schedule'));
+    assert.ok(agenda.includes('id="agenda-day-2025-06-10"'));
+    assert.ok(agenda.includes('id="agenda-day-2025-06-11"'));
+    assert.ok(agenda.includes(prefix ? 'Starts at' : 'Début à'));
+    assert.ok(agenda.includes('class="agenda-time-group"'));
+    assert.ok(agenda.includes(prefix ? 'Room:' : 'Salle:'));
+  }
 });
 
-test('speaker pages link to the archived 2025 profiles in both locales', async () => {
-  const frenchSpeakers = await readPage('speakers/');
-  const englishSpeakers = await readPage('en/speakers/');
-  const frenchHref = frenchSpeakers.match(/href="([^"]*previous-editions\/#mwcp-2025)"/)?.[1];
-  const englishHref = englishSpeakers.match(/href="([^"]*previous-editions\/#mwcp-2025)"/)?.[1];
-  assert.ok(frenchHref);
-  assert.ok(englishHref);
-  assert.equal(new URL(frenchHref, 'https://mwcparis.github.io/website/speakers/').pathname, '/website/previous-editions/');
-  assert.equal(new URL(englishHref, 'https://mwcparis.github.io/website/en/speakers/').pathname, '/website/en/previous-editions/');
-  assert.ok(!frenchSpeakers.includes('Les intervenant·es n’ont pas encore été annoncé·es'));
-  assert.ok(!englishSpeakers.includes('Speakers have not yet been announced'));
+test('each real localized edition has index, overview and agenda routes', async () => {
+  const root = new URL('../src/content/editions/', import.meta.url);
+  for (const directory of ['', 'en/']) {
+    for (const filename of await readdir(new URL(directory || './', root))) {
+      if (!filename.endsWith('.md')) continue;
+      const source = await readFile(new URL(`${directory}${filename}`, root), 'utf8');
+      const data = parse(source.split('---')[1]);
+      if (data.placeholder) continue;
+      const prefix = data.locale === 'fr' ? '' : `${data.locale}/`;
+      const index = await readPage(`${prefix}previous-editions/`);
+      assert.ok(index.includes(`href="/website/${prefix}editions/${data.entityId}/"`));
+      await readPage(`${prefix}editions/${data.entityId}/`);
+      await readPage(`${prefix}editions/${data.entityId}/agenda/`);
+    }
+  }
+});
+
+test('agenda and speaker landing pages link to Sessionize 2026 and the 2025 archive', async () => {
+  for (const prefix of ['', 'en/']) {
+    const agenda = await readPage(`${prefix}agenda/`);
+    const speakers = await readPage(`${prefix}speakers/`);
+    assert.ok(agenda.includes('../editions/mwcp-2025/agenda/'));
+    assert.ok(speakers.includes('../editions/mwcp-2025/#speakers'));
+    assert.ok(agenda.includes('href="https://mwcp-2026.sessionize.com/schedule/day/20260623"'));
+    assert.equal((speakers.match(/href="https:\/\/mwcp-2026\.sessionize\.com\/speakers"/g) ?? []).length, 1);
+    assert.ok(speakers.includes(prefix ? 'View speakers from the 2025 edition' : 'Voir les intervenant·es de l’édition 2025'));
+    assert.ok(agenda.includes('src="https://sessionize.com/api/v2/5sz2xx1y/view/GridSmart"'));
+    assert.ok(speakers.includes('src="https://sessionize.com/api/v2/5sz2xx1y/view/SpeakerWall"'));
+    for (const html of [agenda, speakers]) {
+      assert.ok(html.includes('data-sessionize-status'));
+      assert.ok(html.includes('<noscript>'));
+    }
+  }
+});
+
+test('contact pages retain their email and community links in both languages', async () => {
+  for (const prefix of ['', 'en/']) {
+    const contact = await readPage(`${prefix}contact/`);
+    assert.ok(contact.includes('href="mailto:mwcparis@outlook.com"'));
+    assert.ok(contact.includes('href="https://github.com/mwcparis"'));
+    assert.ok(contact.includes('href="https://www.linkedin.com/company/18626261/"'));
+    assert.equal((contact.match(/<h2\b/g) ?? []).length, 2);
+  }
+});
+
+test('conduct pages identify the provided policy as specific to 2024', async () => {
+  const french = await readPage('code-of-conduct/');
+  const english = await readPage('en/code-of-conduct/');
+  assert.ok(french.includes('conférence MWCP 2024'));
+  assert.ok(french.includes('Son application aux autres éditions reste à confirmer'));
+  assert.ok(english.includes('MWCP 2024 conference'));
+  assert.ok(english.includes('Its applicability to other editions remains to be confirmed'));
+  assert.ok(french.includes('href="mailto:mwcparis@outlook.com"'));
+  assert.ok(english.includes('href="mailto:mwcparis@outlook.com"'));
 });
 
 test('sponsor pages disclose the unverified 2025 list without inventing partners', async () => {

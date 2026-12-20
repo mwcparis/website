@@ -1,6 +1,6 @@
 # Modern Workplace Conference Paris
 
-The foundation for the official MWCP website: a static, community-focused site built with Astro, TypeScript, Tailwind CSS and Markdown. This first phase contains **illustrative placeholders**, not migrated content or announcements.
+The official MWCP website is a static, community-focused site built with Astro, TypeScript, Tailwind CSS and Markdown. It includes verified historical content alongside clearly identified placeholders where information is unavailable.
 
 ## Development
 
@@ -24,8 +24,8 @@ checks, PR evidence, and required status check configuration.
 ## Architecture
 
 - `src/layouts/` contains the shared document layout, metadata, header and footer.
-- `src/components/` contains reusable Astro UI components. Navigation uses native HTML and requires no client-side JavaScript.
-- `src/pages/` contains the homepage, Markdown page route and robots endpoint.
+- `src/components/` contains reusable Astro UI components. Navigation uses native disclosures, with JavaScript enhancing dismissal and focus management.
+- `src/pages/` contains the homepage, localized editorial and edition routes, and robots endpoint.
 - `src/content/` holds Markdown collections, validated by `src/content.config.ts`.
 - `src/i18n/` holds the supported locales and the shared UI translation dictionaries.
 - `src/styles/global.css` contains Tailwind's import, theme tokens and shared responsive styles.
@@ -42,9 +42,8 @@ All collection files are Markdown with YAML frontmatter. Each page declares its 
 | Collection | Required frontmatter | Purpose |
 | --- | --- | --- |
 | `pages` | `locale: supported locale`, `pageSlug: string`, `title: string`, `description: string` | Localized editorial pages and SEO descriptions |
-| `speakers` | `locale: supported locale`, `name: string`, `role: string`, `placeholder: true` | Example speaker cards |
-| `sponsors` | `locale: supported locale`, `name: string`, `tier: string`, `placeholder: true` | Example sponsor cards |
-| `editions` | `locale: supported locale`, `title: string`, `description: string`, `placeholder: true` | Example edition entries |
+| `speakers`, `sponsors`, `editions` | Localized records or explicitly marked placeholders | Conference entities |
+| `sessions`, `organizers` | Localized records with stable identifiers | Session and organizing-team information |
 
 For example:
 
@@ -59,7 +58,35 @@ description: Un rendez-vous porté par la communauté du monde du travail.
 Cette page est provisoire.
 ```
 
-The `placeholder: true` constraint deliberately prevents the sample collections from being mistaken for real content. Extend the schemas and presentation when actual content is introduced; do not treat the sample cards as announcements. Add or update navigation links in `src/i18n/ui.ts` when adding pages.
+Explicit `placeholder: true` entries must not be treated as announcements. See [content schemas](docs/CONTENT-SCHEMAS.md) for record fields and relationships. Edition navigation and routes are generated from localized edition records; add or update other navigation links in `src/i18n/ui.ts`.
+
+### Modifier une page depuis GitHub
+
+1. Connectez-vous à GitHub et ouvrez le dossier [`src/content/pages/`](src/content/pages/).
+2. Ouvrez la page à modifier, par exemple `contact.md`, puis cliquez sur l'icône crayon.
+3. Modifiez le texte sous la seconde ligne `---`. Conservez les informations au-dessus, notamment `locale` et `pageSlug`.
+4. Proposez votre modification dans une nouvelle branche et ouvrez une pull request pour relecture par l'équipe.
+5. Si la page existe aussi en anglais, modifiez sa version dans [`src/content/pages/en/`](src/content/pages/en/) avec le même `pageSlug`.
+
+Le bloc consacré à l'édition 2026 sur l'accueil se modifie dans
+[`src/content/pages/home.md`](src/content/pages/home.md) et
+[`src/content/pages/en/home.md`](src/content/pages/en/home.md). Son titre et sa
+date figurent dans les champs `title` et `description` ; le texte se trouve
+sous la seconde ligne `---`. Les autres textes de l'accueil restent dans
+[`src/i18n/ui.ts`](src/i18n/ui.ts). Les contrôles automatiques vérifient la
+construction du site ; une relecture reste nécessaire avant publication.
+
+### Sessionize 2026
+
+L'agenda et le mur des intervenants 2026 utilisent les vues intégrées Sessionize
+de l'endpoint `5sz2xx1y` ; la page de l'édition 2025 propose également la liste
+des intervenants de l'endpoint `mdbg56ai`. Ces vues sont chargées dans le navigateur depuis
+Sessionize et peuvent évoluer indépendamment du dépôt ; le contenu et sa langue
+dépendent des réglages de l'endpoint. Les liens directs restent disponibles si
+JavaScript ou Sessionize est indisponible. Les scripts et portraits sont chargés
+depuis Sessionize dans le navigateur des visiteurs. Les données 2026 ne sont pas
+archivées dans le dépôt ; les profils 2025 archivés restent dans le dépôt mais
+ne sont pas affichés sur la page, qui utilise la liste en direct.
 
 ## Localization
 

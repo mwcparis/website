@@ -7,7 +7,7 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "npm run validate:content && astro build",
-    "test:i18n": "npm run build && node --test tests/i18n.test.mjs",
+    "test:i18n": "npm run build && node --test tests/i18n.test.mjs tests/edition-agenda.test.mjs",
     "test:content": "node --experimental-strip-types --test tests/content.test.ts",
     "test:repository": "node --test tests/repository.test.mjs",
     "validate:content": "node --experimental-strip-types scripts/validate-content.ts",

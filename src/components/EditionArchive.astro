@@ -1,161 +1,55 @@
 ---
 import { getCollection } from 'astro:content';
 import type { Locale } from '../i18n/config';
+import { path } from '../lib/site';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const isFrench = locale === 'fr';
-const [editionEntries, sessionEntries, speakerEntries, organizerEntries] = await Promise.all([
-  getCollection('editions', ({ data }) => data.locale === locale),
-  getCollection('sessions', ({ data }) => data.locale === locale),
-  getCollection('speakers', ({ data }) => data.locale === locale && 'entityId' in data),
-  getCollection('organizers', ({ data }) => data.locale === locale),
-]);
-
-const editionEntry = editionEntries.find(
-  ({ data }) => 'entityId' in data && data.entityId === 'mwcp-2025',
-);
-const event = editionEntry && 'entityId' in editionEntry.data ? editionEntry.data : undefined;
-const sessions = event
-  ? sessionEntries
-    .filter(({ data }) => data.eventId === event.entityId)
-    .sort((a, b) => a.data.startTime.localeCompare(b.data.startTime))
-  : [];
-const sessionSpeakerIds = new Set(sessions.flatMap(({ data }) => data.speakerIds));
-const speakers = speakerEntries
+const editions = (await getCollection('editions', ({ data }) => data.locale === locale))
   .map(({ data }) => data)
   .filter((data) => 'entityId' in data)
-  .filter((data) => sessionSpeakerIds.has(data.entityId))
-  .sort((a, b) => a.name.localeCompare(b.name));
-const speakersById = new Map(
-  speakerEntries.map(({ data }) => ['entityId' in data ? data.entityId : '', data]),
-);
-const organizersById = new Map(organizerEntries.map(({ data }) => [data.entityId, data]));
-const organizers = event
-  ? event.organizers
-    .map(({ organizerId }) => organizersById.get(organizerId))
-    .filter((organizer) => organizer !== undefined)
-  : [];
-
+  .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.entityId.localeCompare(b.entityId));
 const dateFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-const dayFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'Europe/Paris',
-});
-const timeFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Europe/Paris',
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 });
 const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:00:00Z`));
-const formatTime = (dateTime: string) => timeFormatter.format(new Date(dateTime));
 ---
 
-{event && (
-  <section class="edition-archive" aria-labelledby="edition-archive-title">
-    <article id="mwcp-2025" class="edition-card">
-      <p class="eyebrow">{isFrench ? 'ÉDITION PASSÉE' : 'PAST EDITION'}</p>
-      <h2 id="edition-archive-title">{event.title}</h2>
-      <p>{event.description}</p>
-      <dl class="edition-details">
-        <div>
-          <dt>{isFrench ? 'Dates' : 'Dates'}</dt>
-          <dd>
-            <time datetime={event.startDate}>{formatDate(event.startDate)}</time>
-            {' – '}
-            <time datetime={event.endDate}>{formatDate(event.endDate)}</time>
-          </dd>
-        </div>
-        <div>
-          <dt>{isFrench ? 'Lieu' : 'Venue'}</dt>
-          <dd>{event.venue.name}, {event.venue.locality}</dd>
-        </div>
-      </dl>
-      {event.registrationUrl && (
-        <a class="archive-source-link" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">
-          {isFrench ? 'Fiche historique sur Eventbrite' : 'Archived Eventbrite listing'}
-        </a>
-      )}
-      <a class="archive-source-link" href="https://mwcp25.sessionize.com/schedule" target="_blank" rel="noopener noreferrer">
-        {isFrench ? 'Programme source sur Sessionize' : 'Original programme on Sessionize'}
-      </a>
-      {organizers.length > 0 && (
-        <div class="edition-organizers">
-          <h3>{isFrench ? 'Équipe d’organisation' : 'Organizing team'}</h3>
-          <ul>{organizers.map((organizer) => <li class="edition-organizer">{organizer.displayName}</li>)}</ul>
-        </div>
-      )}
-    </article>
-    {speakers.length > 0 && (
-      <details class="edition-speaker-directory">
-        <summary>
-          {isFrench ? `Profils des intervenants (${speakers.length})` : `Speaker profiles (${speakers.length})`}
-        </summary>
-        <ul class="edition-speaker-list">
-          {speakers.map((speaker) => (
-            <li class="edition-speaker-profile">
-              <article>
-                <h3>{speaker.name}</h3>
-                <p class="edition-speaker-role">{speaker.role}</p>
-                <p>{speaker.biography}</p>
-                {speaker.links && speaker.links.length > 0 && (
-                  <ul class="edition-speaker-links">
-                    {speaker.links.map((link) => (
-                      <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            </li>
-          ))}
-        </ul>
-      </details>
-    )}
-    {sessions.length > 0 && (
-      <section class="edition-program" aria-labelledby="edition-program-title">
-        <h3 id="edition-program-title">{isFrench ? 'Programme publié' : 'Published programme'}</h3>
-      <p class="edition-program-timezone">
-        {isFrench ? 'Heure locale de l’événement (Paris).' : 'Event local time (Paris).'}
-      </p>
-        <ol class="edition-session-list">
-          {sessions.map(({ data }) => {
-            const linkedSpeakers = data.speakerIds
-              .map((speakerId) => speakersById.get(speakerId))
-              .filter((speaker) => speaker !== undefined);
-            return (
-              <li>
-                <article class="edition-session">
-                  <p class="edition-session-meta">
-                    <time datetime={data.startTime}>
-                      {dayFormatter.format(new Date(data.startTime))}, {formatTime(data.startTime)}
-                    </time>
-                    {' – '}
-                    <time datetime={data.endTime}>{formatTime(data.endTime)}</time>
-                    {data.room && <span> · {data.room}</span>}
-                  </p>
-                  <h4>{data.title}</h4>
-                  {linkedSpeakers.length > 0 && (
-                    <p class="edition-session-speakers">
-                      {linkedSpeakers.map((speaker) => speaker.name).join(', ')}
-                    </p>
-                  )}
-                  <details>
-                    <summary>{isFrench ? 'Description de la session' : 'Session description'}</summary>
-                    <p>{data.description}</p>
-                  </details>
-                </article>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    )}
-  </section>
-)}
+<section class="edition-archive" aria-label={isFrench ? 'Éditions' : 'Editions'}>
+  {editions.length === 0 ? (
+    <p>{isFrench ? 'Aucune édition disponible dans cette langue.' : 'No editions are available in this language.'}</p>
+  ) : (
+    <ul class="edition-list">
+      {editions.map((event) => (
+        <li id={event.entityId}>
+          <article class="edition-surface-card archive-edition-card">
+            <p class="archive-year">{event.year}</p>
+            <h2><a href={path(`editions/${event.entityId}/`, locale)}>{event.title}</a></h2>
+            <p>
+              <time datetime={event.startDate}>{formatDate(event.startDate)}</time>
+              {event.endDate !== event.startDate && <> – <time datetime={event.endDate}>{formatDate(event.endDate)}</time></>}
+              {' · '}{event.venue.name}, {event.venue.locality}
+            </p>
+            <p>{event.description}</p>
+            <a class="archive-edition-link" href={path(`editions/${event.entityId}/`, locale)}>
+              {isFrench ? 'Découvrir cette édition' : 'Explore this edition'} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .edition-archive { margin-block: 2rem 0; }
+  .edition-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .archive-edition-card { height: 100%; }
+  .archive-year { margin: 0 0 .75rem; color: var(--color-accent-text); font-size: .8rem; font-weight: 750; letter-spacing: .08em; }
+  .archive-edition-card h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  .archive-edition-card p:not(.archive-year) { max-width: 48rem; margin: .75rem 0 0; color: var(--color-muted); line-height: 1.65; }
+  .archive-edition-card a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; }
+  .archive-edition-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .75rem; font-weight: 700; }
+  .archive-edition-link span { margin-left: .5rem; }
+</style>

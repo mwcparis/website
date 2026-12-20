@@ -1,0 +1,63 @@
+---
+import type { Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  view: 'agenda' | 'speakers' | 'speakers-2025';
+}
+
+const { locale, view } = Astro.props;
+const t = getTranslations(locale).sessionize;
+const views = {
+  agenda: {
+    src: 'https://sessionize.com/api/v2/5sz2xx1y/view/GridSmart',
+    directUrl: 'https://mwcp-2026.sessionize.com/schedule/day/20260623',
+    title: t.agendaTitle,
+  },
+  speakers: {
+    src: 'https://sessionize.com/api/v2/5sz2xx1y/view/SpeakerWall',
+    directUrl: 'https://mwcp-2026.sessionize.com/speakers',
+    title: t.speakersTitle,
+  },
+  'speakers-2025': {
+    src: 'https://sessionize.com/api/v2/mdbg56ai/view/Speakers',
+    directUrl: 'https://mwcp25.sessionize.com/speakers',
+    title: t.speakers2025Title,
+  },
+};
+const { src, directUrl, title } = views[view];
+---
+
+<section class="sessionize-section" aria-labelledby="sessionize-heading">
+  {view === 'speakers-2025'
+    ? <h3 id="sessionize-heading">{title}</h3>
+    : <h2 id="sessionize-heading">{title}</h2>}
+  <p>{t.source}</p>
+  <p><a href={directUrl}>{t.directLink}</a></p>
+  <p data-sessionize-status data-loading={t.loading} data-delayed={t.delayed} role="status" hidden></p>
+  <noscript><p>{t.noScript}</p></noscript>
+  <div class="sessionize-content">
+    <script is:inline>
+      const sessionizeStatus = document.querySelector('[data-sessionize-status]');
+      sessionizeStatus.textContent = sessionizeStatus.dataset.loading;
+      sessionizeStatus.hidden = false;
+      const sessionizeTimeout = window.setTimeout(() => {
+        sessionizeStatus.textContent = sessionizeStatus.dataset.delayed;
+      }, 10000);
+      window.addEventListener('sessionize.onload', () => {
+        const stylesheet = document.querySelector('.sessionize-content .sz-root link[rel="stylesheet"]');
+        const ready = () => {
+          window.clearTimeout(sessionizeTimeout);
+          sessionizeStatus.hidden = true;
+        };
+        if (stylesheet?.sheet) {
+          ready();
+        } else if (stylesheet) {
+          stylesheet.addEventListener('load', ready, { once: true });
+        }
+      }, { once: true });
+    </script>
+    <script is:inline src={src}></script>
+  </div>
+</section>

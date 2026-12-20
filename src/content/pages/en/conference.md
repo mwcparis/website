@@ -5,4 +5,6 @@ title: Conference
 description: A community-led gathering for the modern workplace.
 ---
 
-This page is a placeholder. Conference information will be added in a future phase.
+Modern Workplace Conference Paris brings people together to share knowledge and exchange ideas about workplace technologies and how they are used.
+
+The community shares knowledge about Microsoft 365, Azure, security, artificial intelligence and Power Platform.

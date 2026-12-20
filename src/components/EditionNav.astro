@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import { path } from '../lib/site';
+import type { Locale } from '../i18n/config';
+
+interface Props { locale: Locale; slug: string }
+const { locale, slug } = Astro.props;
+const active = slug === 'previous-editions' || slug.startsWith('editions/');
+const editions = (await getCollection('editions', ({ data }) => data.locale === locale && 'entityId' in data))
+  .filter(({ data }) => 'entityId' in data)
+  .sort((a, b) => ('year' in b.data ? b.data.year : 0) - ('year' in a.data ? a.data.year : 0));
+---
+<details class="edition-nav">
+  <summary class:list={{ 'nav-section-active': active }}>{locale === 'fr' ? 'Éditions' : 'Editions'}</summary>
+  <div class="edition-nav-links">
+    <a href={path('previous-editions/', locale)} aria-current={slug === 'previous-editions' ? 'page' : undefined}>{locale === 'fr' ? 'Toutes les éditions' : 'All editions'}</a>
+    {editions.map(({ data }) => 'entityId' in data && (
+      <a href={path(`editions/${data.entityId}/`, locale)} aria-current={slug === `editions/${data.entityId}` ? 'page' : undefined}>{data.title}</a>
+    ))}
+  </div>
+</details>
+
+<style>
+  .edition-nav { position: relative; }
+  summary { cursor: pointer; list-style: none; padding: .8rem 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ' ▾'; }
+  .edition-nav[open] summary::after { content: ' ▴'; }
+  .edition-nav-links { position: absolute; top: 100%; left: 0; min-width: 15rem; display: flex; flex-direction: column; padding: .5rem; border: 1px solid #dedfe4; border-radius: 10px; background: white; box-shadow: 0 10px 30px #18203920; }
+  .edition-nav-links a { padding: .75rem; line-height: 1.4; }
+  .edition-nav-links a:hover, .edition-nav-links a:focus-visible { background: #f0f1f8; }
+  @media (max-width: 1200px) {
+    summary { padding: .75rem; font-size: .95rem; }
+    .edition-nav-links { position: static; min-width: 0; padding: 0 0 0 .75rem; border: 0; box-shadow: none; }
+  }
+</style>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    const disclosure = event.target.closest<HTMLDetailsElement>('.site-header details[open]');
+    if (!disclosure) return;
+    disclosure.open = false;
+    disclosure.querySelector<HTMLElement>(':scope > summary')?.focus();
+    event.preventDefault();
+  });
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const target = event.target;
+    document.querySelectorAll<HTMLDetailsElement>('.site-header details[open]').forEach((disclosure) => {
+      if (!disclosure.contains(target)) disclosure.open = false;
+    });
+  });
+</script>

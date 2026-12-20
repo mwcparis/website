@@ -3,13 +3,14 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/Container.astro';
 import EditionArchive from '../components/EditionArchive.astro';
+import SessionizeEmbed from '../components/SessionizeEmbed.astro';
 import { path } from '../lib/site';
 import { defaultLocale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
-  return pages.map((page) => {
+  return pages.filter((page) => page.data.pageSlug !== 'home').map((page) => {
     const locale = page.data.locale;
     const slug = locale === defaultLocale ? page.data.pageSlug : `${locale}/${page.data.pageSlug}`;
     const availableLocales = pages
@@ -24,14 +25,37 @@ const { Content } = await render(page);
 const t = getTranslations(locale);
 ---
 <BaseLayout title={page.data.title} description={page.data.description} locale={locale} slug={`${page.data.pageSlug}/`} availableLocales={availableLocales}>
+  {page.data.pageSlug === 'previous-editions' ? (
+    <section class="edition-surface">
+      <Container class="edition-shell">
+        <a class="edition-back-link" href={path('', locale)}>← {t.page.backToHome}</a>
+        <header class="edition-hero">
+          <p class="edition-eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
+          <h1 class="edition-page-title">{page.data.title}</h1>
+          <p class="edition-description">{page.data.description}</p>
+          <div class="edition-intro"><Content /></div>
+        </header>
+        <EditionArchive locale={locale} />
+      </Container>
+    </section>
+  ) : (
   <section class="page-section">
     <Container>
       <a class="back-link" href={path('', locale)}>← {t.page.backToHome}</a>
       <p class="eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
       <h1>{page.data.title}</h1>
       <p class="page-description">{page.data.description}</p>
-      <div class="page-content"><Content /></div>
-      {page.data.pageSlug === 'previous-editions' && <EditionArchive locale={locale} />}
+      <div class:list={['page-content', { 'contact-content': page.data.pageSlug === 'contact' }]}><Content /></div>
+      {page.data.pageSlug === 'agenda' && <SessionizeEmbed locale={locale} view="agenda" />}
+      {page.data.pageSlug === 'speakers' && <SessionizeEmbed locale={locale} view="speakers" />}
     </Container>
   </section>
+  )}
 </BaseLayout>
+
+<style>
+  .edition-intro { max-width: 48rem; margin-top: 1rem; line-height: 1.65; }
+  .edition-intro :global(p:last-child) { margin-bottom: 0; }
+  .edition-intro :global(a) { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  @media (max-width: 42rem) { .edition-hero { margin-top: 1.25rem; } }
+</style>

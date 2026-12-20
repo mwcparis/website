@@ -7,7 +7,7 @@
 
 The MWCP 2025 historical archive now uses the existing Astro content collections and French/English conventions. The migration added one bilingual event, 65 bilingual sessions, 84 bilingual speaker profiles, and 12 bilingual organizer records. No sponsor records were added because neither a complete sponsor roster nor a sponsorship tier could be verified.
 
-The 2025 event is rendered as a past edition through the existing Previous editions route. Agenda and speaker pages link to the localized archive, and sponsor pages disclose that the 2025 partner list could not be verified. No other conference edition was migrated.
+The 2025 event is available through the localized edition index and its own historical pages. Sponsor pages disclose that the 2025 partner list could not be verified. No other conference edition was migrated.
 
 ## Migrated entities
 
@@ -43,10 +43,17 @@ The speaker agent reviewed all 84 profile pairs and revised 164 localized biogra
 
 ## Website integration
 
-- The existing Previous editions page renders the event, organizing team, speaker directory, and published schedule in both locales.
-- Agenda and speaker pages link to the localized archive; sponsor pages clearly state that the 2025 partner list is unverified.
-- The archive is marked as a past edition. Existing homepage placeholder cards remain unchanged, and the archive only lists speakers referenced by MWCP 2025 sessions.
+- The Previous editions page is a concise index; the 2025 overview and its agenda have separate localized routes.
+- The 2025 overview embeds the live Sessionize speaker list. The local speaker records remain in the repository but are not displayed there; sponsor pages clearly state that the 2025 partner list is unverified.
 - Existing routes, language switching, schemas, identifiers, deployment configuration, and design tokens were preserved. No dependencies, DNS, production settings, or other editions were changed.
+
+The [official MWCP GitHub profile](https://github.com/mwcparis) provides the
+community presentation, technology topics, contact email, and social links
+used by the editorial pages. The legacy website and its code of conduct
+returned HTTP 403 during that update. The user subsequently provided the
+French and English 2024 conduct texts, which are now preserved on the local
+pages with their edition clearly identified. Their applicability to other
+editions requires confirmation from the policy owner.
 
 ## Specialized agent execution
 
@@ -59,7 +66,10 @@ The speaker agent reviewed all 84 profile pairs and revised 164 localized biogra
 | Sponsor | Added no records because the roster, tiers, and logo permissions could not be verified. |
 | Content | Prepared localized archive and status messaging; source-backed editorial summaries remain subject to organizer review. |
 
-## Validation evidence
+## Pilot migration validation evidence
+
+The following evidence records the initial migration, before the later edition
+navigation and editorial corrections. It is not validation of the current UI.
 
 During implementation, an intermediate `npm run check` caught a TypeScript narrowing issue after scoping the speaker list; the filter was split into two typed steps and the final check passed. An initial local preview request omitted the configured `/website/` base path and returned 404; requests using the deployment base path succeeded.
 
