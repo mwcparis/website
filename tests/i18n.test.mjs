@@ -27,14 +27,24 @@ test('navigation marks the current page in both languages', async () => {
   for (const prefix of ['', 'en/']) {
     for (const route of ['agenda/', 'contact/', 'previous-editions/', 'editions/mwcp-2025/']) {
       const html = await readPage(`${prefix}${route}`);
-      const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+      const header = html.match(/<header class="site-header"[^>]*>[\s\S]*?<\/header>/)?.[0];
       assert.ok(header);
       assert.ok(header.includes(`href="/website/${prefix}${route}" aria-current="page"`), `${prefix}${route}`);
     }
     const agenda = await readPage(`${prefix}editions/mwcp-2025/agenda/`);
-    const header = agenda.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+    const header = agenda.match(/<header class="site-header"[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header?.includes('nav-section-active'));
     assert.ok(!header.includes('aria-current="page"'));
+  }
+});
+
+test('pages expose localized back-to-top links and a no-script fallback', async () => {
+  for (const [prefix, label] of [['', 'Haut de page'], ['en/', 'Back to top']]) {
+    const html = await readPage(`${prefix}editions/mwcp-2025/`);
+    assert.match(html, /<header class="site-header" id="top" tabindex="-1">/);
+    assert.match(html, /href="#top"[^>]*data-back-to-top hidden/);
+    assert.ok(html.includes(label));
+    assert.match(html, /<noscript><a class="back-to-top" href="#top"/);
   }
 });
 
@@ -49,6 +59,22 @@ test('homepages show content in the selected language', async () => {
   assert.ok(!english.includes('Speaker to be announced'));
   assert.ok(!french.includes('Alexis Conia'));
   assert.ok(!english.includes('Alexis Conia'));
+});
+
+test('homepage topic cards show local decorative illustrations in both languages', async () => {
+  for (const prefix of ['', 'en/']) {
+    const html = await readPage(prefix);
+    const section = html.match(/<section class="section topics-section">[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section);
+    const cards = [...section.matchAll(/<article class="topic-card">[\s\S]*?<\/article>/g)];
+    assert.equal(cards.length, 4);
+    for (const [index, artwork] of ['cloud', 'ai', 'security', 'platform'].entries()) {
+      const card = cards[index][0];
+      assert.match(card, new RegExp(`<img class="topic-image" src="/website/images/topics/${artwork}\\.svg" alt=""`));
+      assert.match(card, /<h3>[^<]+<\/h3><p>[^<]+<\/p>/);
+      await readFile(new URL(`../dist/images/topics/${artwork}.svg`, import.meta.url));
+    }
+  }
 });
 
 test('homepages show the provided historical images and localized 2026 information', async () => {
@@ -102,7 +128,7 @@ test('edition index is concise and 2025 details and sessions have dedicated page
     assert.ok(edition.includes('https://www.eventbrite.fr/e/billets-modern-workplace-conference-paris-2025-hybride-1232220387349'));
     assert.equal((edition.match(/class="edition-surface-card organizer-card"/g) ?? []).length, 12);
     assert.ok(!edition.includes('class="edition-surface-card profile-card"'));
-    assert.ok(edition.includes(prefix ? 'No verified sponsors are listed' : 'Aucun partenaire vérifié'));
+    assert.ok(!edition.includes(prefix ? 'No verified sponsors are listed' : 'Aucun partenaire vérifié'));
     assert.equal((agenda.match(/class="edition-surface-card agenda-session-card"/g) ?? []).length, 65);
     assert.ok(agenda.includes('09:00'));
     assert.ok(agenda.includes('09:50'));
@@ -129,6 +155,28 @@ test('each real localized edition has index, overview and agenda routes', async 
       await readPage(`${prefix}editions/${data.entityId}/`);
       await readPage(`${prefix}editions/${data.entityId}/agenda/`);
     }
+  }
+});
+
+test('organizer cards show available portraits without requiring one', async () => {
+  for (const prefix of ['', 'en/']) {
+    const organizerDir = new URL(`../src/content/organizers/${prefix}`, import.meta.url);
+    const edition = await readPage(`${prefix}editions/mwcp-2025/`);
+    const cards = [...edition.matchAll(/<li class="edition-surface-card organizer-card"[^>]*>[\s\S]*?<\/li>/g)].map(([card]) => card);
+    for (const filename of await readdir(organizerDir)) {
+      if (!filename.endsWith('.md')) continue;
+      const organizer = parse((await readFile(new URL(filename, organizerDir), 'utf8')).split('---')[1]);
+      const card = cards.find((item) => item.includes(organizer.displayName));
+      assert.ok(card);
+      if (organizer.profileImage) {
+        assert.ok(card.includes(`src="${organizer.profileImage}"`));
+        assert.match(card, /<img\b[^>]*alt=""/);
+      } else {
+        assert.ok(!card.includes('<img'));
+      }
+    }
+    assert.ok(cards.some((card) => card.includes('<img')));
+    assert.ok(cards.some((card) => !card.includes('<img')));
   }
 });
 
@@ -160,6 +208,21 @@ test('contact pages retain their email and community links in both languages', a
   }
 });
 
+test('association is identified separately from edition sponsors', async () => {
+  for (const [prefix, footerLabel, intro] of [
+    ['', 'Organisé par', 'Retrouvez les partenaires présentés pour les éditions précédentes.'],
+    ['en/', 'Organized by', 'Explore the partners featured for previous editions.'],
+  ]) {
+    const page = await readPage(`${prefix}sponsors/`);
+    const footer = page.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+    assert.ok(footer?.includes(`${footerLabel} <a href="https://ampcommunity.org/">aMP Community</a>`));
+    const main = page.match(/<main id="main">[\s\S]*?<\/main>/)?.[0];
+    assert.ok(main?.includes('<a href="https://ampcommunity.org/">aMP Community</a>'));
+    assert.ok(main.indexOf('aMP Community') < main.indexOf(intro));
+    assert.ok(!main.match(/<ul class="sponsor-list"[^>]*>[\s\S]*?<\/ul>/)?.[0].includes('aMP Community'));
+  }
+});
+
 test('conduct pages identify the provided policy as specific to 2024', async () => {
   const french = await readPage('code-of-conduct/');
   const english = await readPage('en/code-of-conduct/');
@@ -171,11 +234,28 @@ test('conduct pages identify the provided policy as specific to 2024', async () 
   assert.ok(english.includes('href="mailto:mwcparis@outlook.com"'));
 });
 
-test('sponsor pages disclose the unverified 2025 list without inventing partners', async () => {
-  const french = await readPage('sponsors/');
-  const english = await readPage('en/sponsors/');
-  assert.ok(french.includes('La liste des partenaires de l’édition 2025 n’a pas pu être vérifiée'));
-  assert.ok(english.includes('The 2025 partner list could not be verified'));
-  assert.ok(!french.includes('AvePoint'));
-  assert.ok(!english.includes('AvePoint'));
+test('2025 sponsor relationships appear on sponsor and edition pages in both languages', async () => {
+  for (const [prefix, organizerTier] of [['', 'Partenaire organisateur'], ['en/', 'Organizing partner']]) {
+    for (const route of ['sponsors/', 'editions/mwcp-2025/']) {
+      const html = await readPage(`${prefix}${route}`);
+      const list = html.match(/<ul class="sponsor-list"[^>]*>[\s\S]*?<\/ul>/)?.[0];
+      assert.ok(list, `${prefix}${route}`);
+      const cards = [...list.matchAll(/<li class="edition-surface-card"[^>]*>[\s\S]*?<\/li>/g)].map(([card]) => card);
+      assert.equal(cards.length, 3);
+      assert.ok(cards.find((card) => card.includes('Epitech'))?.includes(organizerTier));
+      for (const name of ['Martello', 'AvePoint']) {
+        assert.ok(cards.find((card) => card.includes(name))?.includes('Platinum'), name);
+      }
+      for (const id of ['epitech', 'martello', 'avepoint']) {
+        const source = await readFile(new URL(`../src/content/sponsors/${prefix}${id}.md`, import.meta.url), 'utf8');
+        const sponsor = parse(source.split('---')[1]);
+        const card = cards.find((item) => item.includes(sponsor.name));
+        assert.ok(card?.includes(`src="/website${sponsor.logo}"`));
+        assert.match(card, /<img\b[^>]*alt=""/);
+        await readFile(new URL(`../dist/${sponsor.logo.slice(1)}`, import.meta.url));
+      }
+    }
+    const index = await readPage(`${prefix}sponsors/`);
+    assert.ok(index.includes(`href="/website/${prefix}editions/mwcp-2025/#sponsors"`));
+  }
 });

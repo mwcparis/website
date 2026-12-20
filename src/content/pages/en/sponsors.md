@@ -2,7 +2,13 @@
 locale: en
 pageSlug: sponsors
 title: Sponsors
-description: The MWCP 2025 partner list could not be verified.
+description: Discover the partners of documented MWCP editions.
 ---
 
-The 2025 partner list could not be verified from directly accessible sources. No sponsor names, tiers, or logos are published here.
+## The association behind MWCP
+
+MWCP is organized by [aMP Community](https://ampcommunity.org/).
+
+## Partners from previous editions
+
+Explore the partners featured for previous editions.

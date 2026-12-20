@@ -2,9 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Container from '../../../../components/Container.astro';
+import EditionSponsors from '../../../../components/EditionSponsors.astro';
 import SessionizeEmbed from '../../../../components/SessionizeEmbed.astro';
 import { defaultLocale } from '../../../../i18n/config';
-import { path } from '../../../../lib/site';
+import { assetPath, path } from '../../../../lib/site';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('editions'))
@@ -25,11 +26,10 @@ export async function getStaticPaths() {
 const { event, availableLocales } = Astro.props;
 const locale = event.locale;
 const isFrench = locale === 'fr';
-const [sessionEntries, speakerEntries, organizerEntries, sponsorEntries] = await Promise.all([
+const [sessionEntries, speakerEntries, organizerEntries] = await Promise.all([
   getCollection('sessions', ({ data }) => data.locale === locale && data.eventId === event.entityId),
   getCollection('speakers', ({ data }) => data.locale === locale),
   getCollection('organizers', ({ data }) => data.locale === locale),
-  getCollection('sponsors', ({ data }) => data.locale === locale),
 ]);
 const speakerIds = new Set(sessionEntries.flatMap(({ data }) => data.speakerIds));
 const speakers = speakerEntries
@@ -41,14 +41,6 @@ const organizersById = new Map(organizerEntries.map(({ data }) => [data.entityId
 const organizers = event.organizers.flatMap((relationship) => {
   const organizer = organizersById.get(relationship.organizerId);
   return organizer ? [{ ...relationship, organizer }] : [];
-});
-const sponsorsById = new Map(sponsorEntries
-  .map(({ data }) => data)
-  .filter((data) => 'entityId' in data)
-  .map((data) => [data.entityId, data]));
-const sponsors = event.sponsors.flatMap((relationship) => {
-  const sponsor = sponsorsById.get(relationship.sponsorId);
-  return sponsor ? [{ ...relationship, sponsor }] : [];
 });
 const dateFormatter = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'en-GB', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -106,8 +98,20 @@ const slug = `editions/${event.entityId}/`;
               <ul class="organizer-list">
                 {organizers.map(({ organizer, role }) => (
                   <li class="edition-surface-card organizer-card">
-                    <h3>{organizer.displayName}</h3>
-                    <p>{role}</p>
+                    {organizer.profileImage && (
+                      <img
+                        src={assetPath(organizer.profileImage)}
+                        alt=""
+                        width="64"
+                        height="64"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <div>
+                      <h3>{organizer.displayName}</h3>
+                      <p>{role}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -148,25 +152,7 @@ const slug = `editions/${event.entityId}/`;
         </section>
         <section class="edition-section" id="sponsors" aria-labelledby="sponsors-title">
           <h2 id="sponsors-title">{isFrench ? 'Partenaires' : 'Sponsors'}</h2>
-          {sponsors.length > 0 ? (
-            <ul class="sponsor-list">
-              {sponsors.map(({ sponsor, tier }) => (
-                <li class="edition-surface-card">
-                  <h3>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">{sponsor.name}</a> : sponsor.name}</h3>
-                  <p>{tier}</p>
-                  <p>{sponsor.description}</p>
-                  {sponsor.links && sponsor.links.length > 0 && (
-                    <ul>{sponsor.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{event.sponsors.length === 0
-              ? (isFrench ? 'Aucun partenaire vérifié n’est renseigné pour cette édition.' : 'No verified sponsors are listed for this edition.')
-              : (isFrench ? 'Les profils des partenaires ne sont pas disponibles dans cette langue.' : 'Sponsor profiles are not available in this language.')}</p>
-          )}
-          {sponsors.length > 0 && sponsors.length < event.sponsors.length && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
+          <EditionSponsors locale={locale} relationships={event.sponsors} />
           <a href={path('sponsors/', locale)}>{isFrench ? 'En savoir plus sur les partenaires' : 'More about sponsors'}</a>
         </section>
       </div>
@@ -184,11 +170,14 @@ const slug = `editions/${event.entityId}/`;
   .edition-links a:hover { background: #dcd9ed; }
   .edition-section { scroll-margin-top: 2rem; }
   .edition-section h2 { margin: 0 0 1.25rem; color: var(--color-accent-text); font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
-  .organizer-list, .profile-list, .sponsor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-  .organizer-card h3, .profile-card h3, .sponsor-list h3 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  .organizer-list, .profile-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .organizer-card { display: flex; align-items: flex-start; gap: 1rem; }
+  .organizer-card img { flex: 0 0 4rem; width: 4rem; height: 4rem; object-fit: cover; border-radius: 50%; }
+  .organizer-card > div { min-width: 0; overflow-wrap: anywhere; }
+  .organizer-card h3, .profile-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
   .organizer-card p, .profile-role { margin: .5rem 0 0; color: var(--color-accent-text); font-size: .9rem; font-weight: 650; line-height: 1.5; }
   .profile-card { height: 100%; }
-  .profile-card > p:not(.profile-role), .sponsor-list p { color: var(--color-muted); line-height: 1.65; }
+  .profile-card > p:not(.profile-role) { color: var(--color-muted); line-height: 1.65; }
   .profile-card > p:not(.profile-role) { margin: .75rem 0 0; }
   .speaker-disclosure > summary { cursor: pointer; padding: 1rem 1.15rem; border: 1px solid rgb(25 33 51 / 10%); border-radius: .85rem; background: #fff; font-weight: 700; }
   .speaker-disclosure[open] > summary { margin-bottom: 1rem; }

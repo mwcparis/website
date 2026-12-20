@@ -1,0 +1,28 @@
+---
+import type { Locale } from '../i18n/config';
+import { getTranslations } from '../i18n/ui';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const label = getTranslations(locale).accessibility.backToTop;
+---
+
+<a class="back-to-top" href="#top" aria-label={label} data-back-to-top hidden><span aria-hidden="true">↑</span><span class="back-to-top-label">{label}</span></a>
+<noscript><a class="back-to-top" href="#top" aria-label={label}><span aria-hidden="true">↑</span><span class="back-to-top-label">{label}</span></a></noscript>
+
+<script>
+  import { initBackToTop } from '../lib/back-to-top';
+
+  const link = document.querySelector<HTMLAnchorElement>('[data-back-to-top]');
+  if (link) initBackToTop(link, window);
+</script>
+
+<style>
+  .back-to-top { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 10; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .65rem 1rem; border: 1px solid #fff; border-radius: var(--radius-pill); color: #fff; background: var(--color-button); box-shadow: var(--shadow-float); font-size: .85rem; font-weight: 700; }
+  .back-to-top:hover { background: var(--color-cta); }
+  .back-to-top[hidden] { display: none; }
+  @media (max-width: 30rem) {
+    .back-to-top { justify-content: center; width: 2.75rem; padding: .5rem; font-size: 1.2rem; }
+    .back-to-top-label { display: none; }
+  }
+</style>

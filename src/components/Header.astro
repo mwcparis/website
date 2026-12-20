@@ -13,7 +13,7 @@ const currentSlug = slug.replace(/^\/+|\/+$/g, '');
 const editionActive = currentSlug === 'previous-editions' || currentSlug.startsWith('editions/');
 const menuActive = editionActive || currentSlug === 'contact' || t.navigation.some((item) => item.href.replace(/\/$/, '') === currentSlug);
 ---
-<header class="site-header">
+<header class="site-header" id="top" tabindex="-1">
   <Container class="header-inner">
     <Brand locale={locale} />
     <div class="header-actions">

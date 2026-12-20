@@ -88,6 +88,19 @@ depuis Sessionize dans le navigateur des visiteurs. Les données 2026 ne sont pa
 archivées dans le dépôt ; les profils 2025 archivés restent dans le dépôt mais
 ne sont pas affichés sur la page, qui utilise la liste en direct.
 
+Les portraits de l'équipe d'organisation peuvent être renseignés dans le champ
+`profileImage` des fichiers Markdown `src/content/organizers/` et de leurs
+versions `en/`. Les URL d'images Sessionize sont enregistrées explicitement :
+elles ne se mettent pas à jour automatiquement si Sessionize change l'adresse
+des images. Les autres profils doivent être identifiés avant leur ajout ;
+l'équipe reverra les autorisations avant publication.
+
+Les partenaires sont définis dans `src/content/sponsors/` et associés à chaque
+édition dans `src/content/editions/` avec leur niveau de partenariat. Répéter
+les mêmes identifiants et niveaux dans les versions `en/` ; les cartes des
+partenaires sont générées depuis ces données sur les deux pages. Le champ
+`logo` pointe vers un fichier local dans `public/images/sponsors/`.
+
 ## Localization
 
 The site remains fully static. Astro generates each localized route at build time; there is no runtime translation service or client-side i18n framework. French (`fr`) is the default locale and keeps the existing unprefixed URLs; English (`en`) uses `/en/`. The header switches between available translations of the current page. The UI strings live in `src/i18n/ui.ts`, while page metadata and editorial content live in locale-tagged Markdown. Content collections are filtered by the current locale.

@@ -121,10 +121,14 @@ Honor reduced-motion preferences.
 Topic, speaker and sponsor cards use restrained borders, light surfaces,
 rounded corners and consistent internal padding. The shared card radius is
 12px where applicable; sponsor cards retain their existing 10px radius.
+Homepage topic cards pair their localized text with original decorative
+illustrations stored in `public/images/topics/`.
 The edition index, overviews and agendas share the same gradient header,
 circular decoration and light cards; organizer and speaker cards use verified content.
 Local agenda cards and embedded Sessionize sessions use light surfaces,
 purple accents and readable metadata; the Sessionize schedule remains interactive.
+Full Sessionize speaker profiles use the same light cards and purple accents,
+while keeping portraits, biographies, social links and session links visible.
 Use semantic headings and keep labels and descriptions concise. Placeholder
 cards must stay clearly labeled until actual information is available.
 

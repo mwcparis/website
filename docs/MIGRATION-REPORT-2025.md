@@ -3,6 +3,25 @@
 **Updated:** 2026-12-19
 **Status:** Bounded pilot implemented; organizer review is still required. Do not expand the migration to other editions.
 
+## Subsequent sponsor update
+
+The user supplied a screenshot of the legacy 2025 sponsor page showing Epitech
+as an organizing partner and Martello and AvePoint as Platinum partners. These
+three relationships and bilingual records are now included. The screenshot does
+not establish whether the roster is complete. The original source was the legacy
+[2025 sponsor page](https://modern-workplace.pro/sponsors-2025/); the screenshot
+was supplied in the conversation, not archived in the repository.
+
+The sponsor logos are archived locally from the organizations' own sites:
+[Epitech media library and usage terms](https://newsroom.epitech.eu/),
+[Martello logo](https://martellotech.com/wp-content/uploads/2022/03/martello-logo.png),
+and [AvePoint logo](https://assets.avepoint.com/upload/images/logos/avepoint-logo.svg).
+The user confirmed sponsor permission for the event; review usage and any
+updated brand guidelines before production.
+
+The sections below document the original pilot and its evidence at the time;
+their statements about the absence of sponsor records predate this update.
+
 ## Summary
 
 The MWCP 2025 historical archive now uses the existing Astro content collections and French/English conventions. The migration added one bilingual event, 65 bilingual sessions, 84 bilingual speaker profiles, and 12 bilingual organizer records. No sponsor records were added because neither a complete sponsor roster nor a sponsorship tier could be verified.

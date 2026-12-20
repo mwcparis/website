@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import type { Locale } from '../i18n/config';
+import { assetPath } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+  relationships: { sponsorId: string; tier: string }[];
+  headingLevel?: 3 | 4;
+}
+
+const { locale, relationships, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 4 ? 'h4' : 'h3';
+const isFrench = locale === 'fr';
+const entries = await getCollection('sponsors', ({ data }) => data.locale === locale);
+const sponsorsById = new Map(entries
+  .map(({ data }) => data)
+  .filter((data) => 'entityId' in data)
+  .map((data) => [data.entityId, data]));
+const sponsors = relationships.flatMap(({ sponsorId, tier }) => {
+  const sponsor = sponsorsById.get(sponsorId);
+  return sponsor ? [{ sponsor, tier }] : [];
+});
+const tierLabel = (tier: string) => isFrench && tier === 'Organizing partner' ? 'Partenaire organisateur' : tier;
+---
+
+{sponsors.length > 0 ? (
+  <ul class="sponsor-list">
+    {sponsors.map(({ sponsor, tier }) => (
+      <li class="edition-surface-card">
+        {sponsor.logo && <img class="sponsor-logo" src={assetPath(sponsor.logo)} alt="" width="208" height="56" loading="lazy" decoding="async" />}
+        <Heading>{sponsor.websiteUrl ? <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer">{sponsor.name}</a> : sponsor.name}</Heading>
+        <p class="sponsor-tier">{tierLabel(tier)}</p>
+        <p>{sponsor.description}</p>
+        {sponsor.links && sponsor.links.length > 0 && (
+          <ul>{sponsor.links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+        )}
+      </li>
+    ))}
+  </ul>
+) : (
+  <p>{relationships.length === 0
+    ? (isFrench ? 'Aucun partenaire vérifié n’est renseigné pour cette édition.' : 'No verified sponsors are listed for this edition.')
+    : (isFrench ? 'Les profils des partenaires ne sont pas disponibles dans cette langue.' : 'Sponsor profiles are not available in this language.')}</p>
+)}
+{sponsors.length > 0 && sponsors.length < relationships.length && <p>{isFrench ? 'Certains profils ne sont pas disponibles dans cette langue.' : 'Some profiles are not available in this language.'}</p>}
+
+<style>
+  .sponsor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .sponsor-logo { width: 100%; max-width: 13rem; height: 3.5rem; margin-bottom: 1rem; object-fit: contain; object-position: left center; }
+  .sponsor-list h3, .sponsor-list h4 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  .sponsor-list p { color: var(--color-muted); line-height: 1.65; }
+  .sponsor-list .sponsor-tier { color: var(--color-accent-text); font-weight: 650; }
+  .sponsor-list a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+</style>

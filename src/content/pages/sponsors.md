@@ -2,7 +2,13 @@
 locale: fr
 pageSlug: sponsors
 title: Partenaires
-description: La liste des partenaires du MWCP 2025 n’a pas pu être vérifiée.
+description: Découvrez les partenaires des éditions documentées du MWCP.
 ---
 
-La liste des partenaires de l’édition 2025 n’a pas pu être vérifiée à partir de sources directement consultables. Aucun nom, niveau de soutien ni logo n’est publié ici.
+## L’association derrière MWCP
+
+MWCP est organisé par [aMP Community](https://ampcommunity.org/).
+
+## Partenaires des éditions précédentes
+
+Retrouvez les partenaires présentés pour les éditions précédentes.

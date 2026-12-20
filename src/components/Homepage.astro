@@ -9,7 +9,7 @@ import Container from './Container.astro';
 import Hero from './Hero.astro';
 import SectionHeading from './SectionHeading.astro';
 import CallToAction from './CallToAction.astro';
-import { path } from '../lib/site';
+import { assetPath, path } from '../lib/site';
 import { defaultLocale, type Locale } from '../i18n/config';
 import { getTranslations } from '../i18n/ui';
 
@@ -49,7 +49,14 @@ const { Content } = await render(homePage);
   <section class="section topics-section">
     <Container>
       <div class="section-top"><SectionHeading eyebrow={t.home.topicsEyebrow} title={t.home.topicsTitle} description={t.home.topicsDescription} /><span class="section-mark" aria-hidden="true">✳</span></div>
-      <div class="topic-grid">{t.home.topics.map((topic) => <article class="topic-card"><div class="topic-top"><span>{topic.number} / {t.home.topicLabel}</span><span class="topic-icon" aria-hidden="true">{topic.icon}</span></div><h3>{topic.title}</h3><p>{topic.text}</p></article>)}</div>
+      <div class="topic-grid">
+        {t.home.topics.map((topic) => (
+          <article class="topic-card">
+            <img class="topic-image" src={assetPath(`/images/topics/${topic.artwork}.svg`)} alt="" width="480" height="270" loading="lazy" />
+            <div class="topic-copy"><h3>{topic.title}</h3><p>{topic.text}</p></div>
+          </article>
+        ))}
+      </div>
     </Container>
   </section>
   <section class="section compact-section speakers-section">
