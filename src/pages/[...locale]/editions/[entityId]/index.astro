@@ -176,8 +176,8 @@ const slug = `editions/${event.entityId}/`;
   .edition-overview-details dd { margin: .4rem 0 0; line-height: 1.5; font-weight: 550; overflow-wrap: anywhere; }
   .edition-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 3.5rem); margin-top: 1.5rem; }
   /* Segmented control: one shared material, each destination a pill. */
-  .edition-links { display: flex; flex-wrap: wrap; gap: .35rem; padding: .4rem; border-radius: var(--radius-pill); }
-  .edition-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--radius-pill); color: var(--color-ink); font-weight: 600; font-size: .92rem; text-decoration: none; transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+  .edition-links { display: flex; gap: .35rem; min-width: 0; max-width: 100%; padding: .5rem; border-radius: var(--radius-pill); overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: .5rem; scrollbar-width: thin; }
+  .edition-links a { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--radius-pill); color: var(--color-ink); font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap; transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
   .edition-links a:hover { background: var(--color-lavender-surface); }
   .edition-links a:active { transform: scale(.97); }
   .edition-links a[aria-current="location"] { background: var(--color-button); color: #fff; }
@@ -203,5 +203,5 @@ const slug = `editions/${event.entityId}/`;
   .edition-section a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
   .edition-section > p { line-height: 1.65; color: var(--color-muted); }
   .edition-section > a { display: inline-block; margin-top: 1.5rem; font-weight: 600; }
-  @media (max-width: 42rem) { .edition-hero { margin-top: 1.25rem; } .edition-links a { flex: 1 1 auto; justify-content: center; } }
+  @media (max-width: 42rem) { .edition-hero { margin-top: 1.25rem; } }
 </style>

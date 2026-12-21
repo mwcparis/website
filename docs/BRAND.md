@@ -139,6 +139,13 @@ Edition overview navigation highlights the section named by the URL fragment
 (`speakers` or `sponsors`) using `aria-current="location"`, including direct
 links and browser Back/Forward navigation. Programme links to a separate page
 and is not marked current on the overview.
+The edition selector stays sticky below the header at every viewport width.
+Its links remain on one line, with native horizontal scrolling when needed
+instead of wrapping the pill surface into multiple rows.
+Selected and keyboard-focused links are revealed within that horizontal
+scroller without moving the page vertically. On the narrowest screens, the
+header wordmark wraps within its brand area, keeping the menu and language
+switch on the same row.
 
 The back-to-top link targets the focusable document body, not the sticky
 header, so native scrolling reaches the document start with or without
@@ -164,10 +171,14 @@ Motion tokens live in `global.css`: `--ease-out` (no overshoot), `--duration-fas
 (120ms) for press feedback and `--duration-base` (240ms) for hover and
 disclosure transitions. Menus and sheets materialize from their trigger
 (`transform-origin` on the summary) and animate only `transform` and `opacity`.
+Reduced-motion users keep color feedback without press scaling on edition,
+agenda and back-to-top controls.
 Section cards reveal with CSS scroll-driven animations (`animation-timeline:
 view()`) where supported; nothing depends on JavaScript. Translucent chrome
 (header, mobile menu, edition and agenda sub-navigation, hero chips) uses
-`backdrop-filter`; `prefers-reduced-transparency` makes these surfaces solid,
+`backdrop-filter`, with denser header and sub-navigation surfaces to keep
+underlying text from competing with navigation labels.
+`prefers-reduced-transparency` makes these surfaces solid,
 `prefers-reduced-motion` removes entrance and hover motion, and
 `prefers-contrast: more` strengthens hairlines and drops decorative shadows.
 
