@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 
-const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
+const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'privacy/', 'terms/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
 const readPage = (route) => readFile(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
 const parseFrontmatter = (markdown) => {
   const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
@@ -28,6 +28,23 @@ test('each French and English page links to its matching translation', async () 
   }
 });
 
+test('footer links to localized legal pages and placeholders are clearly identified', async () => {
+  for (const [prefix, privacy, terms, conduct, placeholder] of [
+    ['', 'Confidentialité', 'Conditions d’utilisation', 'Code de conduite', 'Contenu à compléter.'],
+    ['en/', 'Privacy', 'Terms of use', 'Code of Conduct', 'Content to be added.'],
+  ]) {
+    const home = await readPage(prefix);
+    const footer = home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+    assert.ok(footer);
+    for (const [slug, label] of [['privacy/', privacy], ['terms/', terms], ['code-of-conduct/', conduct]]) {
+      assert.ok(footer.includes(`href="/website/${prefix}${slug}">${label}</a>`));
+      const page = await readPage(`${prefix}${slug}`);
+      assert.ok(page.includes(`<h1>${label}</h1>`));
+      if (slug !== 'code-of-conduct/') assert.ok(page.includes(placeholder));
+    }
+  }
+});
+
 test('navigation marks the current page in both languages', async () => {
   for (const prefix of ['', 'en/']) {
     for (const route of ['agenda/', 'contact/', 'previous-editions/', 'editions/mwcp-2025/']) {
@@ -43,13 +60,29 @@ test('navigation marks the current page in both languages', async () => {
   }
 });
 
-test('pages expose localized back-to-top links and a no-script fallback', async () => {
+test('pages expose localized back-to-top links targeting the document start, with a no-script fallback', async () => {
   for (const [prefix, label] of [['', 'Haut de page'], ['en/', 'Back to top']]) {
-    const html = await readPage(`${prefix}editions/mwcp-2025/`);
-    assert.match(html, /<header class="site-header" id="top" tabindex="-1">/);
-    assert.match(html, /href="#top"[^>]*data-back-to-top hidden/);
-    assert.ok(html.includes(label));
-    assert.match(html, /<noscript><a class="back-to-top" href="#top"/);
+    for (const slug of slugs) {
+      const html = await readPage(`${prefix}${slug}`);
+      assert.match(html, /<body id="top" tabindex="-1">/);
+      assert.equal((html.match(/\bid="top"/g) ?? []).length, 1);
+      assert.match(html, /href="#top"[^>]*data-back-to-top hidden/);
+      assert.ok(html.includes(label));
+      assert.match(html, /<noscript><a class="back-to-top" href="#top"/);
+      const railIndex = html.indexOf('<div class="back-to-top-rail"');
+      assert.ok(railIndex > html.indexOf('</main>'));
+      assert.ok(railIndex < html.indexOf('<footer class="site-footer">'));
+    }
+  }
+});
+
+test('editorial pages use the header brand to return home without a redundant title-area link', async () => {
+  for (const prefix of ['', 'en/']) {
+    for (const slug of slugs.filter((slug) => slug && !slug.startsWith('editions/'))) {
+      const html = await readPage(`${prefix}${slug}`);
+      assert.ok(html.includes(`<a class="brand" href="/website/${prefix}"`));
+      assert.doesNotMatch(html, /class="(?:edition-)?back-link"/);
+    }
   }
 });
 
@@ -220,6 +253,16 @@ test('edition index is concise and 2025 details and sessions have dedicated page
     assert.ok(agenda.includes(prefix ? 'Starts at' : 'Début à'));
     assert.ok(agenda.includes('class="agenda-time-group"'));
     assert.ok(agenda.includes(prefix ? 'Room:' : 'Salle:'));
+  }
+});
+
+test('agenda header cards link back to the corresponding localized edition overview', async () => {
+  for (const prefix of ['', 'en/']) {
+    for (const entityId of ['mwcp-2025', 'mwcp-2026']) {
+      const html = await readPage(`${prefix}editions/${entityId}/agenda/`);
+      const header = html.match(/<header class="edition-hero agenda-heading"[^>]*>[\s\S]*?<\/header>/)?.[0];
+      assert.ok(header?.includes(`class="agenda-edition-link" href="/website/${prefix}editions/${entityId}/"`));
+    }
   }
 });
 

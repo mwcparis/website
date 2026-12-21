@@ -63,8 +63,8 @@ const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold')
           <p class="home-edition-details">{homePage.data.description}</p>
           <div class="home-edition-content"><Content /></div>
           <div class="home-edition-links">
-            <a class="arrow-link" href={path('agenda/', locale)}>{t.home.eventAgenda} <span aria-hidden="true">↗</span></a>
-            <a class="arrow-link" href={path('speakers/', locale)}>{t.home.eventSpeakers} <span aria-hidden="true">↗</span></a>
+            <a class="button button-dark" href={path('agenda/', locale)}>{t.home.eventAgenda} <span aria-hidden="true">↗</span></a>
+            <a class="button button-ghost" href={path('speakers/', locale)}>{t.home.eventSpeakers} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </article>
@@ -103,7 +103,7 @@ const sponsors = (edition?.sponsors ?? []).filter(({ tier }) => tier === 'Gold')
                     {speaker.profileImage
                       ? <img src={assetPath(speaker.profileImage)} alt="" width="48" height="48" loading="lazy" decoding="async" />
                       : <span class="home-speaker-avatar" aria-hidden="true">{speaker.name.slice(0, 1)}</span>}
-                    <h4>{speaker.name}</h4>
+                    <h3>{speaker.name}</h3>
                     <p>{speaker.biography}</p>
                   </article>
                 </li>

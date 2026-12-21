@@ -43,13 +43,16 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 </section>
 
 <style>
-  .edition-archive { margin-block: 2rem 0; }
-  .edition-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-  .archive-edition-card { height: 100%; }
-  .archive-year { margin: 0 0 .75rem; color: var(--color-accent-text); font-size: .8rem; font-weight: 750; letter-spacing: .08em; }
-  .archive-edition-card h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  .edition-archive { margin-block: 2.5rem 0; }
+  .edition-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .archive-edition-card { display: flex; flex-direction: column; height: 100%; padding: clamp(1.5rem, 3vw, 2rem); }
+  .archive-year { margin: 0 0 1rem; color: var(--color-accent-text); font-size: 2.5rem; font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .archive-edition-card h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.2; }
+  .archive-edition-card h2 a { color: var(--color-ink); text-decoration: none; }
+  .archive-edition-card h2 a:hover { text-decoration: underline; text-decoration-color: rgb(25 33 51 / 30%); text-underline-offset: .2em; }
   .archive-edition-card p:not(.archive-year) { max-width: 48rem; margin: .75rem 0 0; color: var(--color-muted); line-height: 1.65; }
-  .archive-edition-card a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; }
-  .archive-edition-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .75rem; font-weight: 700; }
-  .archive-edition-link span { margin-left: .5rem; }
+  .archive-edition-card p:nth-of-type(2) { color: #3e4e71; font-size: .92rem; font-weight: 600; }
+  .archive-edition-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: auto; padding-top: 1.25rem; color: var(--color-link); font-weight: 700; }
+  .archive-edition-link span { display: inline-block; transition: transform var(--duration-base) var(--ease-out); }
+  .archive-edition-card:hover .archive-edition-link span { transform: translateX(3px); }
 </style>

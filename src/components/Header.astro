@@ -13,7 +13,7 @@ const currentSlug = slug.replace(/^\/+|\/+$/g, '');
 const editionActive = currentSlug === 'previous-editions' || currentSlug.startsWith('editions/');
 const menuActive = editionActive || currentSlug === 'contact' || t.navigation.some((item) => item.href.replace(/\/$/, '') === currentSlug);
 ---
-<header class="site-header" id="top" tabindex="-1">
+<header class="site-header">
   <Container class="header-inner">
     <Brand locale={locale} />
     <div class="header-actions">
@@ -29,7 +29,7 @@ const menuActive = editionActive || currentSlug === 'contact' || t.navigation.so
         <a class="nav-contact" href={path('contact/', locale)} aria-current={currentSlug === 'contact' ? 'page' : undefined}>{t.header.contact} <span aria-hidden="true">↗</span></a>
       </nav>
       {locales.filter((language) => language !== locale && availableLocales.includes(language)).map((language) => (
-        <a class="language-switch" href={path(slug, language)} lang={language} hreflang={language} aria-label={language === 'en' ? 'Read this page in English' : 'Lire cette page en français'}>{language.toUpperCase()}</a>
+        <a class="language-switch" href={path(slug, language)} lang={language} hreflang={language} aria-label={`${language.toUpperCase()} — ${language === 'en' ? 'Read this page in English' : 'Lire cette page en français'}`}>{language.toUpperCase()}</a>
       ))}
     </div>
   </Container>

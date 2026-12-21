@@ -136,7 +136,11 @@ const labels = isFrench
         <header class="edition-hero agenda-heading">
           <p class="agenda-eyebrow">{edition.year} <span aria-hidden="true">/</span> {labels.edition}</p>
           <h1 id="edition-agenda-title">{labels.agenda}</h1>
-          <p class="agenda-edition-title">{edition.title}</p>
+          <p class="agenda-edition-title">
+            <a class="agenda-edition-link" href={path(`editions/${edition.entityId}/`, locale)}>
+              <span aria-hidden="true">←</span> {edition.title}
+            </a>
+          </p>
           <p class="agenda-edition-details">
             <time datetime={edition.startDate}>{eventDate(edition.startDate)}</time>
             {edition.startDate !== edition.endDate && (
@@ -238,6 +242,13 @@ const labels = isFrench
   </section>
 </BaseLayout>
 
+<script>
+  import { initAgendaNavigation } from '../lib/agenda-navigation';
+
+  const nav = document.querySelector<HTMLElement>('.agenda-day-navigation');
+  if (nav) initAgendaNavigation(nav, window);
+</script>
+
 <style>
   .edition-agenda {
     --agenda-ink: #192133;
@@ -252,15 +263,25 @@ const labels = isFrench
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    color: var(--agenda-blue);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 55%);
+    color: var(--agenda-ink);
+    font-size: 0.85rem;
     font-weight: 650;
-    text-underline-offset: 0.2em;
+    transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+  }
+
+  .agenda-back-link:hover {
+    background: #fff;
+    border-color: rgb(25 33 51 / 30%);
   }
 
   .agenda-eyebrow {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.9rem;
     color: var(--agenda-purple);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 750;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -272,21 +293,25 @@ const labels = isFrench
   }
 
   .agenda-heading h1 {
-    position: relative;
-    z-index: 1;
     margin: 0;
     font-size: clamp(2.5rem, 7vw, 4.5rem);
-    letter-spacing: -0.045em;
-    line-height: 1.05;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
   }
 
+  .agenda-heading { transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out); }
+  .agenda-heading:has(.agenda-edition-link:hover) { border-color: var(--color-line-strong); box-shadow: var(--shadow-card-hover); }
+  .agenda-heading:has(.agenda-edition-link:focus-visible) { outline: 3px solid var(--focus-color); outline-offset: 4px; }
+  .agenda-edition-link { color: var(--color-link); text-decoration: underline; text-underline-offset: .2em; }
+  .agenda-edition-link::after { content: ""; position: absolute; inset: 0; }
+  .agenda-edition-link:focus-visible { outline: none; }
+
   .agenda-edition-title {
-    position: relative;
-    z-index: 1;
     max-width: 48rem;
     margin: 0.8rem 0 0;
-    font-size: clamp(1.15rem, 2.6vw, 1.65rem);
-    font-weight: 650;
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.3;
   }
 
@@ -297,13 +322,13 @@ const labels = isFrench
     margin: 1rem 0 0;
     color: var(--agenda-muted);
     font-size: 0.95rem;
+    font-weight: 550;
   }
 
   .agenda-description {
-    position: relative;
-    z-index: 1;
     max-width: 48rem;
     margin: 1rem 0 0;
+    color: #414c60;
     line-height: 1.65;
   }
 
@@ -315,15 +340,17 @@ const labels = isFrench
     align-items: baseline;
     gap: 0.3rem 0.85rem;
     margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line);
     font-size: 0.9rem;
   }
 
   .agenda-sources-label,
   .agenda-day-navigation-label {
     color: var(--agenda-muted);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 750;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
@@ -331,7 +358,7 @@ const labels = isFrench
   .agenda-day-navigation ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.35rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -348,32 +375,42 @@ const labels = isFrench
     white-space: nowrap;
   }
 
+  /* Day navigation: a sticky segmented control (material defined globally). */
   .agenda-day-navigation {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
+    gap: 0.5rem 1rem;
     margin: 2rem 0 1rem;
-    padding: 1rem 1.15rem;
-    border: 1px solid rgb(25 33 51 / 10%);
-    border-radius: 0.85rem;
-    background: #fff;
+    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+    border-radius: var(--radius-pill);
   }
 
   .agenda-day-navigation a {
     display: inline-flex;
     min-height: 2.6rem;
     align-items: center;
-    padding: 0.45rem 0.85rem;
-    border-radius: 99rem;
-    background: var(--agenda-lavender);
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-pill);
     color: var(--agenda-ink);
-    font-weight: 650;
+    font-weight: 600;
+    font-size: 0.92rem;
     text-decoration: none;
+    text-transform: capitalize;
+    transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   }
 
   .agenda-day-navigation a:hover {
-    background: #dcd9ed;
+    background: var(--agenda-lavender);
+  }
+
+  .agenda-day-navigation a[aria-current="location"] {
+    background: var(--color-button);
+    color: #fff;
+  }
+
+  .agenda-day-navigation a:active {
+    transform: scale(0.97);
   }
 
   .agenda-timezone {
@@ -383,26 +420,58 @@ const labels = isFrench
   }
 
   .agenda-day {
-    margin-top: 2.5rem;
-    scroll-margin-top: 2rem;
+    margin-top: 3rem;
+    scroll-margin-top: 4rem;
   }
 
   .agenda-day h2 {
     margin: 0 0 1rem;
     color: var(--agenda-purple);
-    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-size: clamp(1.5rem, 3vw, 2rem);
     text-transform: capitalize;
   }
 
+  /* Each start time reads as a stop on a vertical timeline. */
   .agenda-time-group {
+    position: relative;
     margin-top: 1.75rem;
+    padding-left: 1.5rem;
+  }
+
+  .agenda-time-group::before {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    bottom: -1.75rem;
+    left: 0.3rem;
+    width: 1px;
+    background: rgb(94 76 159 / 20%);
+  }
+
+  .agenda-time-group:last-child::before {
+    bottom: 0;
   }
 
   .agenda-time-group > h3 {
-    margin: 0 0 0.75rem;
+    position: relative;
+    margin: 0 0 0.85rem;
     color: var(--agenda-ink);
     font-size: 1rem;
+    font-weight: 650;
     line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .agenda-time-group > h3::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: -1.5rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--agenda-purple);
+    box-shadow: 0 0 0 4px rgb(94 76 159 / 15%);
   }
 
   .agenda-session-grid {
@@ -417,7 +486,6 @@ const labels = isFrench
   .agenda-session-card {
     height: 100%;
     border-left: 0.25rem solid var(--agenda-purple);
-    box-shadow: 0 0.35rem 1.25rem rgb(25 33 51 / 6%);
   }
 
   .agenda-session-time {
@@ -425,20 +493,20 @@ const labels = isFrench
     flex-wrap: wrap;
     gap: 0.3rem 0.5rem;
     margin: 0 0 0.85rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-pill);
     background: var(--agenda-lavender);
     color: var(--agenda-purple);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
-    font-weight: 750;
+    font-weight: 700;
   }
 
   .agenda-session-card h4 {
     margin: 0;
     font-size: 1.15rem;
-    line-height: 1.4;
-    letter-spacing: -0.02em;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
   }
 
   .agenda-session-description {
@@ -461,12 +529,12 @@ const labels = isFrench
   .agenda-tag {
     display: inline-flex;
     align-items: center;
-    padding: 0.35rem 0.65rem;
-    border-radius: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-pill);
     background: var(--agenda-lavender);
     color: var(--agenda-ink);
-    font-size: 0.83rem;
-    font-weight: 650;
+    font-size: 0.8rem;
+    font-weight: 600;
   }
 
   .agenda-speakers {
@@ -492,19 +560,12 @@ const labels = isFrench
   .agenda-empty-state {
     margin: 2rem 0 0;
     padding: clamp(1.5rem, 4vw, 2.5rem);
-    border: 1px solid rgb(25 33 51 / 12%);
+    border: 1px solid var(--color-line);
     border-left: 0.3rem solid var(--agenda-purple);
-    border-radius: 0.85rem;
+    border-radius: var(--radius-lg);
     background: #fff;
     color: var(--agenda-muted);
     line-height: 1.6;
-  }
-
-  .agenda-back-link:focus-visible,
-  .agenda-sources a:focus-visible,
-  .agenda-day-navigation a:focus-visible {
-    outline: 3px solid var(--agenda-blue);
-    outline-offset: 3px;
   }
 
   @media (max-width: 42rem) {
@@ -515,6 +576,12 @@ const labels = isFrench
     .agenda-day-navigation {
       align-items: flex-start;
       flex-direction: column;
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+    }
+
+    .agenda-day-navigation-label {
+      padding-left: 0.5rem;
     }
 
     .agenda-day-navigation ul {
@@ -523,6 +590,14 @@ const labels = isFrench
 
     .agenda-day-navigation a {
       min-height: 2.75rem;
+    }
+
+    .agenda-time-group {
+      padding-left: 1.25rem;
+    }
+
+    .agenda-time-group > h3::before {
+      left: -1.25rem;
     }
   }
 </style>

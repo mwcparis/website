@@ -8,5 +8,5 @@ const { locale = defaultLocale } = Astro.props;
 ---
 <a class="brand" href={path('', locale)} aria-label={getTranslations(locale).accessibility.homeLink}>
   <img src="https://github.com/mwcparis.png?s=96" alt="" width="48" height="48" decoding="async" />
-  <span>MODERN WORKPLACE<span class="brand-sub">CONFERENCE <b>PARIS</b></span></span>
+  <span>MODERN WORKPLACE{' '}<span class="brand-sub">CONFERENCE <b>PARIS</b></span></span>
 </a>
