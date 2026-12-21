@@ -10,8 +10,8 @@ const editions = (await getCollection('editions', ({ data }) => data.locale === 
   .filter(({ data }) => 'entityId' in data)
   .sort((a, b) => ('year' in b.data ? b.data.year : 0) - ('year' in a.data ? a.data.year : 0));
 ---
-<details class="edition-nav">
-  <summary class:list={{ 'nav-section-active': active }}>{locale === 'fr' ? 'Éditions' : 'Editions'}</summary>
+<details class="edition-nav" data-disclosure-menu>
+  <summary class:list={{ 'nav-section-active': active }}>{locale === 'fr' ? 'Éditions' : 'Editions'} <span class="edition-nav-chevron" aria-hidden="true"></span></summary>
   <div class="edition-nav-links">
     <a href={path('previous-editions/', locale)} aria-current={slug === 'previous-editions' ? 'page' : undefined}>{locale === 'fr' ? 'Toutes les éditions' : 'All editions'}</a>
     {editions.map(({ data }) => 'entityId' in data && (
@@ -22,33 +22,69 @@ const editions = (await getCollection('editions', ({ data }) => data.locale === 
 
 <style>
   .edition-nav { position: relative; }
-  summary { cursor: pointer; list-style: none; padding: .8rem 0; }
+  summary { cursor: pointer; list-style: none; gap: .35rem; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ' ▾'; }
-  .edition-nav[open] summary::after { content: ' ▴'; }
-  .edition-nav-links { position: absolute; top: 100%; left: 0; min-width: 15rem; display: flex; flex-direction: column; padding: .5rem; border: 1px solid #dedfe4; border-radius: 10px; background: white; box-shadow: 0 10px 30px #18203920; }
-  .edition-nav-links a { padding: .75rem; line-height: 1.4; }
+  .edition-nav-chevron { display: inline-block; width: .45rem; height: .45rem; margin-top: -.2rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform var(--duration-base) var(--ease-out); }
+  .edition-nav[open] .edition-nav-chevron { transform: translateY(.2rem) rotate(225deg); }
+  /* The panel grows out of its trigger: anchored origin, no overshoot. */
+  .edition-nav-links { position: absolute; top: calc(100% + .5rem); left: 0; min-width: 16rem; display: flex; flex-direction: column; padding: .5rem; border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: rgb(255 255 255 / 92%); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); box-shadow: var(--shadow-panel); transform-origin: top left; }
+  .edition-nav-links a { padding: .8rem .9rem; border-radius: .75rem; line-height: 1.4; font-weight: 600; transition: background-color var(--duration-base) var(--ease-out); }
   .edition-nav-links a:hover, .edition-nav-links a:focus-visible { background: #f0f1f8; }
+  .edition-nav-links a[aria-current="page"] { text-decoration: none; background: var(--color-lavender-surface); }
+  @media (prefers-reduced-motion: no-preference) {
+    .edition-nav[open] .edition-nav-links { animation: pop-in var(--duration-base) var(--ease-out); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .edition-nav-links { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
   @media (max-width: 1200px) {
-    summary { padding: .75rem; font-size: .95rem; }
-    .edition-nav-links { position: static; min-width: 0; padding: 0 0 0 .75rem; border: 0; box-shadow: none; }
+    summary { display: flex; align-items: center; padding: .85rem 1rem; border-radius: .75rem; font-size: .95rem; font-weight: 600; }
+    summary:hover { background: #f0f1f8; }
+    .edition-nav-links { position: static; min-width: 0; padding: 0 0 .25rem .75rem; border: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; animation: none !important; }
+    .edition-nav-links a { font-size: .9rem; }
   }
 </style>
 
 <script>
+  import { resolveMenuKey } from '../lib/disclosure-menu';
+
+  const headerDisclosures = () => document.querySelectorAll<HTMLDetailsElement>('.site-header details[open]');
+  const closeDisclosure = (disclosure: HTMLDetailsElement, restoreFocus: boolean) => {
+    disclosure.open = false;
+    if (restoreFocus) disclosure.querySelector<HTMLElement>(':scope > summary')?.focus();
+  };
+
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    if (!(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>('[data-disclosure-menu]');
+    if (menu) {
+      const items = [...menu.querySelectorAll<HTMLAnchorElement>('.edition-nav-links a')];
+      const action = resolveMenuKey(event.key, items.length, items.indexOf(event.target as HTMLAnchorElement), menu.open);
+      if (action) {
+        event.preventDefault();
+        if (action.type === 'close') closeDisclosure(menu, true);
+        else if (action.type === 'open') { menu.open = true; items[event.key === 'ArrowUp' ? items.length - 1 : 0]?.focus(); }
+        else items[action.index]?.focus();
+      }
+      return;
+    }
+    if (event.key !== 'Escape') return;
     const disclosure = event.target.closest<HTMLDetailsElement>('.site-header details[open]');
     if (!disclosure) return;
-    disclosure.open = false;
-    disclosure.querySelector<HTMLElement>(':scope > summary')?.focus();
+    closeDisclosure(disclosure, true);
     event.preventDefault();
   });
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const target = event.target;
-    document.querySelectorAll<HTMLDetailsElement>('.site-header details[open]').forEach((disclosure) => {
-      if (!disclosure.contains(target)) disclosure.open = false;
+    headerDisclosures().forEach((disclosure) => {
+      if (!disclosure.contains(target)) closeDisclosure(disclosure, false);
     });
+  });
+  // Tabbing out of an open desktop menu closes it so the panel never lingers.
+  document.addEventListener('focusout', (event) => {
+    const menu = (event.target as Element | null)?.closest?.<HTMLDetailsElement>('.desktop-nav [data-disclosure-menu][open]');
+    const next = event.relatedTarget;
+    if (menu && !(next instanceof Node && menu.contains(next))) closeDisclosure(menu, false);
   });
 </script>
