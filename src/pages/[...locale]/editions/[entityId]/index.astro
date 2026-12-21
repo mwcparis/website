@@ -163,6 +163,13 @@ const slug = `editions/${event.entityId}/`;
   </section>
 </BaseLayout>
 
+<script>
+  import { initEditionNavigation } from '../../../../lib/edition-navigation';
+
+  const nav = document.querySelector<HTMLElement>('.edition-links');
+  if (nav) initEditionNavigation(nav, window);
+</script>
+
 <style>
   .edition-overview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.25rem 2rem; margin: 2.25rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
   .edition-overview-details dt { color: var(--color-muted); font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
@@ -173,8 +180,8 @@ const slug = `editions/${event.entityId}/`;
   .edition-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--radius-pill); color: var(--color-ink); font-weight: 600; font-size: .92rem; text-decoration: none; transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
   .edition-links a:hover { background: var(--color-lavender-surface); }
   .edition-links a:active { transform: scale(.97); }
-  .edition-links a:first-child { background: var(--color-button); color: #fff; }
-  .edition-links a:first-child:hover { background: var(--color-blue); }
+  .edition-links a[aria-current="location"] { background: var(--color-button); color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+  .edition-links a[aria-current="location"]:hover { background: var(--color-blue); }
   .edition-section { scroll-margin-top: calc(var(--header-height) + 5rem); }
   .edition-section h2 { margin: 0 0 1.25rem; color: var(--color-accent-text); font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
   .organizer-list, .profile-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }

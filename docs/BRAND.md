@@ -134,6 +134,11 @@ dropdown follows the menu-button keyboard pattern (arrow keys, Home/End,
 Escape returns focus to the trigger, tabbing out closes it). Honor
 reduced-motion preferences.
 
+Edition overview navigation highlights the section named by the URL fragment
+(`speakers` or `sponsors`) using `aria-current="location"`, including direct
+links and browser Back/Forward navigation. Programme links to a separate page
+and is not marked current on the overview.
+
 ### Motion and materials
 
 Motion tokens live in `global.css`: `--ease-out` (no overshoot), `--duration-fast`
