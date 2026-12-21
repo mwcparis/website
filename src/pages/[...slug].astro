@@ -7,7 +7,6 @@ import EditionSponsors from '../components/EditionSponsors.astro';
 import SessionizeEmbed from '../components/SessionizeEmbed.astro';
 import { path } from '../lib/site';
 import { defaultLocale } from '../i18n/config';
-import { getTranslations } from '../i18n/ui';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
@@ -23,7 +22,6 @@ export async function getStaticPaths() {
 
 const { page, locale, availableLocales } = Astro.props;
 const { Content } = await render(page);
-const t = getTranslations(locale);
 const sponsorEditions = page.data.pageSlug === 'sponsors'
   ? (await getCollection('editions', ({ data }) => data.locale === locale))
     .map(({ data }) => data)
@@ -36,7 +34,6 @@ const sponsorEditions = page.data.pageSlug === 'sponsors'
   {page.data.pageSlug === 'previous-editions' ? (
     <section class="edition-surface">
       <Container class="edition-shell">
-        <a class="edition-back-link" href={path('', locale)}>← {t.page.backToHome}</a>
         <header class="edition-hero">
           <p class="edition-eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
           <h1 class="edition-page-title">{page.data.title}</h1>
@@ -49,7 +46,6 @@ const sponsorEditions = page.data.pageSlug === 'sponsors'
   ) : (
   <section class="page-section">
     <Container>
-      <a class="back-link" href={path('', locale)}>← {t.page.backToHome}</a>
       <p class="eyebrow">MODERN WORKPLACE CONFERENCE PARIS</p>
       <h1>{page.data.title}</h1>
       <p class="page-description">{page.data.description}</p>

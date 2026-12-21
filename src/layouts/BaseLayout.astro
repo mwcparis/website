@@ -34,11 +34,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <title>{pageTitle}</title>
   </head>
-  <body>
+  <body id="top" tabindex="-1">
     <a class="skip-link" href="#main">{t.accessibility.skipToContent}</a>
     <Header locale={locale} slug={slug} availableLocales={availableLocales} />
     <main id="main"><slot /></main>
-    <Footer locale={locale} />
     <BackToTop locale={locale} />
+    <Footer locale={locale} />
   </body>
 </html>

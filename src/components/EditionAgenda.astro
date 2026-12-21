@@ -136,7 +136,11 @@ const labels = isFrench
         <header class="edition-hero agenda-heading">
           <p class="agenda-eyebrow">{edition.year} <span aria-hidden="true">/</span> {labels.edition}</p>
           <h1 id="edition-agenda-title">{labels.agenda}</h1>
-          <p class="agenda-edition-title">{edition.title}</p>
+          <p class="agenda-edition-title">
+            <a class="agenda-edition-link" href={path(`editions/${edition.entityId}/`, locale)}>
+              <span aria-hidden="true">←</span> {edition.title}
+            </a>
+          </p>
           <p class="agenda-edition-details">
             <time datetime={edition.startDate}>{eventDate(edition.startDate)}</time>
             {edition.startDate !== edition.endDate && (
@@ -238,6 +242,13 @@ const labels = isFrench
   </section>
 </BaseLayout>
 
+<script>
+  import { initAgendaNavigation } from '../lib/agenda-navigation';
+
+  const nav = document.querySelector<HTMLElement>('.agenda-day-navigation');
+  if (nav) initAgendaNavigation(nav, window);
+</script>
+
 <style>
   .edition-agenda {
     --agenda-ink: #192133;
@@ -288,6 +299,13 @@ const labels = isFrench
     line-height: 1.02;
   }
 
+  .agenda-heading { transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out); }
+  .agenda-heading:has(.agenda-edition-link:hover) { border-color: var(--color-line-strong); box-shadow: var(--shadow-card-hover); }
+  .agenda-heading:has(.agenda-edition-link:focus-visible) { outline: 3px solid var(--focus-color); outline-offset: 4px; }
+  .agenda-edition-link { color: var(--color-link); text-decoration: underline; text-underline-offset: .2em; }
+  .agenda-edition-link::after { content: ""; position: absolute; inset: 0; }
+  .agenda-edition-link:focus-visible { outline: none; }
+
   .agenda-edition-title {
     max-width: 48rem;
     margin: 0.8rem 0 0;
@@ -315,6 +333,8 @@ const labels = isFrench
   }
 
   .agenda-sources {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -377,11 +397,16 @@ const labels = isFrench
     font-size: 0.92rem;
     text-decoration: none;
     text-transform: capitalize;
-    transition: background-color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   }
 
   .agenda-day-navigation a:hover {
     background: var(--agenda-lavender);
+  }
+
+  .agenda-day-navigation a[aria-current="location"] {
+    background: var(--color-button);
+    color: #fff;
   }
 
   .agenda-day-navigation a:active {
@@ -396,7 +421,7 @@ const labels = isFrench
 
   .agenda-day {
     margin-top: 3rem;
-    scroll-margin-top: calc(var(--header-height) + 5rem);
+    scroll-margin-top: 4rem;
   }
 
   .agenda-day h2 {

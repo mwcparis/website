@@ -127,8 +127,9 @@ Use the existing dark pill button for primary actions and light pill button
 on dark panels. Both have a 52px minimum height. Use underlined text links for
 secondary actions, clear descriptive labels and a visible focus outline.
 Navigation uses semantic links and a native disclosure on mobile. Do not use
-color alone to convey an action or state. The current navigation item or
-edition section is underlined, and buttons provide immediate press feedback on
+color alone to convey an action or state. The current header navigation item
+is underlined; edition section links use a filled pill without an underline.
+Buttons provide immediate press feedback on
 pointer-down (`:active` scale), with a restrained lift on hover. The edition
 dropdown follows the menu-button keyboard pattern (arrow keys, Home/End,
 Escape returns focus to the trigger, tabbing out closes it). Honor
@@ -138,6 +139,24 @@ Edition overview navigation highlights the section named by the URL fragment
 (`speakers` or `sponsors`) using `aria-current="location"`, including direct
 links and browser Back/Forward navigation. Programme links to a separate page
 and is not marked current on the overview.
+
+The back-to-top link targets the focusable document body, not the sticky
+header, so native scrolling reaches the document start with or without
+JavaScript. Its zero-height sticky rail sits between main content and footer:
+the button follows the viewport, then stops above the footer instead of
+covering its links, with no scroll-position JavaScript.
+
+Editorial pages return home through the header brand, without a redundant
+button beside the title. Edition overviews and agendas retain their parent-page
+navigation.
+
+Agenda header cards link back to their localized edition overview through the
+event title. The link's hit area covers the card, with a card-level keyboard
+focus ring; session-source links remain independently interactive.
+The agenda day selector uses the same filled current-location pill, without
+an underline. It tracks the day occupying the most visible space below the
+header and day navigation, including manual scrolling, fragment links and
+viewport changes; scrolling does not rewrite browser history.
 
 ### Motion and materials
 

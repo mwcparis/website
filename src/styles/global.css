@@ -317,8 +317,6 @@ h1 em, h2 em { font-family: var(--font-display); font-weight: 400; font-style: i
    Generic content pages
 --------------------------------------------------------------------------- */
 .page-section { min-height: 55vh; padding: clamp(3rem, 6vw, 5rem) 0 8rem; }
-.back-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-bottom: 3rem; padding: .5rem 1rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: rgb(255 255 255 / 55%); font-weight: 650; font-size: .85rem; transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out); }
-.back-link:hover { background: #fff; border-color: rgb(25 33 51 / 30%); }
 .page-section h1 { font-size: clamp(2.5rem, 6vw, 5rem); overflow-wrap: anywhere; margin: 1rem 0 1.25rem; }
 .page-description { font-size: clamp(1.1rem, 1.5vw, 1.3rem); color: var(--color-muted); max-width: 44rem; line-height: 1.55; }
 .page-content { max-width: 44rem; border-top: 1px solid var(--color-line-strong); margin-top: 3rem; padding-top: 2rem; color: #414c60; line-height: 1.8; }
