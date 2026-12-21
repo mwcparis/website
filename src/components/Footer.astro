@@ -25,6 +25,8 @@ const t = getTranslations(locale);
       </nav>
       <nav aria-label={t.accessibility.informationNavigation}>
         <span class="footer-label">{t.footer.information}</span>
+        <a href={path('privacy/', locale)}>{t.footer.privacy}</a>
+        <a href={path('terms/', locale)}>{t.footer.terms}</a>
         <a href={path('code-of-conduct/', locale)}>{t.footer.codeOfConduct}</a>
         <a href={path('contact/', locale)}>{t.footer.contact}</a>
         {repositoryUrl && <a href={repositoryUrl}>{t.footer.github}</a>}

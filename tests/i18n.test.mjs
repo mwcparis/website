@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 
-const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
+const slugs = ['', 'agenda/', 'code-of-conduct/', 'conference/', 'contact/', 'previous-editions/', 'privacy/', 'terms/', 'speakers/', 'sponsors/', 'editions/mwcp-2025/', 'editions/mwcp-2025/agenda/'];
 const readPage = (route) => readFile(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
 const parseFrontmatter = (markdown) => {
   const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
@@ -24,6 +24,23 @@ test('each French and English page links to its matching translation', async () 
       assert.ok(switchLink.includes(`href="/website/${otherPrefix}${slug}"`));
       assert.ok(switchLink.includes(`hreflang="${other}"`));
       assert.ok(html.includes(`hreflang="${other}" href="https://mwcparis.github.io/website/${otherPrefix}${slug}"`));
+    }
+  }
+});
+
+test('footer links to localized legal pages and placeholders are clearly identified', async () => {
+  for (const [prefix, privacy, terms, conduct, placeholder] of [
+    ['', 'Confidentialité', 'Conditions d’utilisation', 'Code de conduite', 'Contenu à compléter.'],
+    ['en/', 'Privacy', 'Terms of use', 'Code of Conduct', 'Content to be added.'],
+  ]) {
+    const home = await readPage(prefix);
+    const footer = home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+    assert.ok(footer);
+    for (const [slug, label] of [['privacy/', privacy], ['terms/', terms], ['code-of-conduct/', conduct]]) {
+      assert.ok(footer.includes(`href="/website/${prefix}${slug}">${label}</a>`));
+      const page = await readPage(`${prefix}${slug}`);
+      assert.ok(page.includes(`<h1>${label}</h1>`));
+      if (slug !== 'code-of-conduct/') assert.ok(page.includes(placeholder));
     }
   }
 });
