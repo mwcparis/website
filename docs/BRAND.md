@@ -182,6 +182,10 @@ underlying text from competing with navigation labels.
 `prefers-reduced-motion` removes entrance and hover motion, and
 `prefers-contrast: more` strengthens hairlines and drops decorative shadows.
 
+Sessionize agenda grids have an isolated stacking context so their internal
+layers stay below site navigation. Isolation applies to the grid, not the
+whole embed, keeping Sessionize's separate detail modal above the page.
+
 ## 9. Cards and content components
 
 Topic, speaker and sponsor cards use hairline borders (`--color-line`), light

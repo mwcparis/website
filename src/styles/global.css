@@ -355,6 +355,8 @@ h1 em, h2 em { font-family: var(--font-display); font-weight: 400; font-style: i
 .sessionize-section > p { color: var(--color-muted); line-height: 1.6; }
 .sessionize-section > p > a { color: #243f9c; text-decoration: underline; text-underline-offset: .2em; }
 .sessionize-content { min-width: 0; overflow-x: auto; }
+/* Contain grid layers without trapping Sessionize's sibling modal. */
+.sessionize-content #sessionize.sessionize-wrapper .sz-cssgrid { isolation: isolate; }
 .sessionize-content #sessionize.sessionize-wrapper .sz-cssgrid .sz-session__card { padding: .85rem; color: var(--color-ink); background: #fff; border: 1px solid #dfe1ea; border-left: .25rem solid var(--color-accent-text); border-radius: .65rem; box-shadow: 0 .25rem 1rem rgb(25 33 51 / 6%); }
 .sessionize-content #sessionize.sessionize-wrapper .sz-cssgrid .sz-session__card:hover,
 .sessionize-content #sessionize.sessionize-wrapper .sz-cssgrid .sz-session__card:focus-within { background: #f7f6fc; border-color: #c4c0db; border-left-color: var(--color-accent-text); box-shadow: 0 .4rem 1.25rem rgb(25 33 51 / 10%); }
